@@ -3,103 +3,168 @@
 <title>แจ้งคิวผลิตเอกสาร & อุปกรณ์เข้าเล่ม</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--p:#3730a3;--bg:#f4f6fb;--card:#fff;--ink:#111827;--mut:#5b6475;--line:#e3e7ef;font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:16px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-h2{margin:0;font-size:18px}.sub{color:var(--mut);font-size:13px;margin:2px 0 12px}
-.hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.tag{background:#eceefe;color:var(--p);font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
-label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
-input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fc;font:inherit;color:inherit}
-input:focus,select:focus{outline:2px solid #818cf8;background:#fff}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-button{font:inherit;cursor:pointer}.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;font-size:16px}.go:disabled{opacity:.6}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:0;border-radius:999px;padding:6px 14px;background:#eef0f6;color:#374151;font-weight:600;font-size:13px}.chip.on{background:var(--p);color:#fff}
-.job{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
-.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row .sp{margin-left:auto;color:var(--mut);font-size:13px}
-.pill{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#eceefe;color:var(--p)}
-.pill.s0{background:#e5e7eb;color:#374151}.pill.s1{background:#dbeafe;color:#1e40af}.pill.s2{background:#fef3c7;color:#92400e}.pill.s3{background:#d1fae5;color:#047857}.pill.s4{background:#f3f4f6;color:#6b7280}.pill.u1{background:#ffedd5;color:#c2410c}.pill.u2{background:#fee2e2;color:#b91c1c}
-.job h3{margin:6px 0 0;font-size:16px}.job .pj{color:#4f46e5;font-size:13px}.job .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#374151;margin-top:6px}
-.job .by{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ops button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px}
-.wd{border:0;background:#4f46e5;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}.note{font-size:12px;color:#9ca3af;margin-top:6px}.msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:14px;display:none}.msg.show{display:block}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:9}.demo{background:#fef3c7;color:#92400e;font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:10px}
-</style></head><body>
+:root{--p:#3730a3;--bg:#f5f6fa;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#e5e7ef;font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}button{font:inherit;cursor:pointer}
+.bar{max-width:1180px;margin:0 auto;padding:14px 16px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar h1{font-size:19px;margin:0;flex:1;min-width:200px}
+.me{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}.me.set{border-color:#c7d2fe;color:var(--p)}
+.tabs{display:none;max-width:1180px;margin:10px auto 0;padding:0 16px;gap:8px}.tabs button{flex:1;padding:10px;border:0;border-radius:10px;background:#e8eaf3;font-weight:700;color:#4b5563}.tabs .on{background:var(--p);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}.form{padding:18px;position:sticky;top:12px}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.fh h2{margin:0;font-size:18px}.next{background:#eef0ff;color:var(--p);font-weight:700;border-radius:999px;padding:3px 12px;font-size:13px;white-space:nowrap}
+.sec{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--p);margin:18px 0 2px;display:flex;align-items:center;gap:8px}.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-size:13px;font-weight:600;margin:9px 0 3px;color:#374151}label i{color:#dc2626;font-style:normal}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfe;font:inherit;color:inherit}input:focus,select:focus{outline:2px solid #818cf8;background:#fff}
+.g2>*,.g3>*{min-width:0}input[type=date]{min-width:0;padding-right:6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{display:flex;gap:6px;flex-wrap:wrap}.opt button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:600;font-size:13.5px;color:#374151}.opt .on{background:var(--p);border-color:var(--p);color:#fff}.opt button:disabled{background:#f3f4f6;color:#b0b5c0;text-decoration:line-through;cursor:not-allowed}
+.opt.u .on.u1{background:#ea580c;border-color:#ea580c}.opt.u .on.u2{background:#dc2626;border-color:#dc2626}
+.hint{font-size:12px;color:var(--mut);margin-top:5px;min-height:1em}
+.go{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-weight:700;font-size:16px}.go:disabled{opacity:.6}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:14px;display:none}.msg.show{display:block}
+.demo{background:#fffbeb;color:#92400e;font-size:12px;padding:6px 10px;border-radius:8px;margin:8px 0}
+.list{padding:18px}.lh h2{margin:0;font-size:18px}.lh p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.flt{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
+.chip{border:0;border-radius:999px;padding:6px 13px;background:#eef0f6;color:#4b5563;font-weight:600;font-size:13.5px;white-space:nowrap}.chip b{font-weight:700;margin-left:4px;opacity:.7}.chip.on{background:var(--p);color:#fff}.chip.mine.on{background:#0f766e}
+.day{margin:20px 0 6px;font-size:13px;font-weight:700;color:#374151;display:flex;gap:8px;align-items:baseline}.day i{font-style:normal;font-weight:500;color:var(--mut)}
+.job{position:relative;background:#fff;border:1px solid var(--line);border-left:4px solid #d1d5db;border-radius:14px;padding:12px 14px;margin-top:8px}
+.job.u1{border-left-color:#ea580c}.job.u2{border-left-color:#dc2626}.job.mine{background:#fbfbff;box-shadow:0 0 0 1px #c7d2fe inset}.job.fin{opacity:.62}.job.fin .spec{display:none}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.no{font-weight:700;font-size:13px;color:var(--mut)}.when{font-weight:700;color:var(--p);font-size:14px}
+.sp{flex:1}.st{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:#e5e7eb;color:#374151}.st.s1{background:#dbeafe;color:#1d4ed8}.st.s2{background:#fef3c7;color:#92400e}.st.s3{background:#d1fae5;color:#047857}.st.s4,.st.s5{background:#f3f4f6;color:#6b7280}
+.ur{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#ffedd5;color:#c2410c}.ur.u2{background:#fee2e2;color:#b91c1c}
+.job h3{margin:6px 0 0;font-size:17px;line-height:1.35}.proj{color:var(--mut);font-size:13.5px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 2px}.bars i{height:5px;border-radius:3px;background:#e5e7eb}.bars i.on{background:#6366f1}.job.s3 .bars i.on,.job.s4 .bars i.on{background:#10b981}.job.s5 .bars{display:none}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;margin:10px 0 0}.spec dt{font-size:11.5px;color:var(--mut)}.spec dd{margin:0;font-size:14px;font-weight:600}
+.foot{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--mut)}.foot b{color:#374151}.tag{background:#ccfbf1;color:#0f766e;font-weight:700;border-radius:6px;padding:1px 8px;font-size:12px}
+.ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ops button{border:1px solid #c7d2fe;background:#fff;color:var(--p);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600}.ops .nx{background:var(--p);color:#fff;border-color:var(--p)}.ops .wd{background:#0f766e;border-color:#0f766e;color:#fff}.ops .ln{width:auto;border:1px solid transparent;background:transparent;color:var(--mut);font-weight:500;padding:6px 4px;font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:9}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.form{position:static}.tabs{display:flex}body.t-list .form,body.t-form .list{display:none}}
+</style></head><body class="t-list">
+<div class="bar"><h1>แจ้งคิวผลิตเอกสาร & อุปกรณ์เข้าเล่ม</h1><button class="me" id="me">👤 ระบุตัวตน</button></div>
+<div class="tabs"><button id="tForm">+ แจ้งคิวใหม่</button><button id="tList" class="on">คิวทั้งหมด</button></div>
 <div class="wrap">
- <section class="card"><div class="hd"><div><h2>แจ้งคิวผลิตเอกสาร & อุปกรณ์เข้าเล่ม</h2><div class="sub">กรอกรายละเอียดโครงการ เล่มรายงาน จำนวนหน้า A4/A3 และช่วงเวลา</div></div><span class="tag" id="next">คิวถัดไป: …</span></div>
+ <section class="card form"><div class="fh"><h2>แจ้งคิวใหม่</h2><span class="next" id="next">คิวถัดไป …</span></div>
   <div class="demo" id="demo" hidden>โหมดเดโม — ข้อมูลเก็บในเบราว์เซอร์นี้ (ตั้ง API_URL ใน config.js เพื่อใช้ Google Sheet)</div>
   <form id="f" autocomplete="off">
-   <label>หัวข้อโครงการ *</label><input name="project" required placeholder="เช่น โครงการสัมมนาประจำปี 2569">
-   <div class="g2"><div><label>ชื่อเล่มรายงาน *</label><input name="title" required placeholder="เช่น รายงานสรุปผลการดำเนินงาน"></div><div><label>ชื่องานเพิ่มเติม (ถ้ามี)</label><input name="extra"></div></div>
-   <div class="g2"><div><label>ผู้แจ้งคิว *</label><input name="requester" required></div><div><label>อีเมลบริษัท (ยืนยันว่าเป็นเจ้าของงาน)</label><input type="email" name="email" placeholder="name@company.co.th"></div></div><label>ฝ่าย / แผนก</label><select name="dept"></select>
-   <div class="g2"><div><label>วันเริ่มต้น *</label><input type="date" name="start" required></div><div><label>วันสิ้นสุด *</label><input type="date" name="end" required></div></div>
-   <div class="g2"><div><label>รูปแบบช่วงเวลา</label><select id="mode"><option value="slot">ระบุช่วงเวลา</option><option value="all">ทั้งวัน</option></select></div><div><label>เลือกช่วงเวลา</label><select name="slot" id="slot"></select></div></div>
-   <div class="g3"><div><label>จำนวนชุด *</label><input type="number" name="sets" min="1" value="10" required></div><div><label>หน้า A4 / ชุด *</label><input type="number" name="a4" min="0" value="20" required></div><div><label>หน้า A3 / ชุด *</label><input type="number" name="a3" min="0" value="0" required></div></div>
-   <div class="g2"><div><label>โหมดการพิมพ์</label><select name="print"></select></div><div><label>ระดับความเร่งด่วน</label><select name="urgency"></select></div></div>
-   <label>รูปแบบการเข้าเล่ม / อุปกรณ์เข้าเล่ม *</label><select name="binding"></select>
+   <div class="sec">1 · งาน</div>
+   <label>หัวข้อโครงการ <i>*</i></label><input name="project" required placeholder="เช่น โครงการสัมมนาประจำปี 2569">
+   <div class="g2"><div><label>ชื่อเล่มรายงาน <i>*</i></label><input name="title" required></div><div><label>ชื่องานเพิ่มเติม</label><input name="extra" placeholder="ถ้ามี"></div></div>
+   <div class="sec">2 · ผู้แจ้ง</div>
+   <div class="g2"><div><label>ชื่อผู้แจ้ง <i>*</i></label><input name="requester" required></div><div><label>ฝ่าย / แผนก</label><select name="dept"></select></div></div>
+   <label>อีเมลบริษัท <small style="color:#9ca3af;font-weight:400">ใช้ยืนยันว่าเป็นเจ้าของงาน</small></label><input type="email" name="email" placeholder="name@company.co.th">
+   <div class="sec">3 · วันและเวลา</div>
+   <div class="g2"><div><label>วันเริ่มต้น <i>*</i></label><input type="date" name="start" required></div><div><label>วันสิ้นสุด <i>*</i></label><input type="date" name="end" required></div></div>
+   <label>ช่วงเวลา</label><div class="opt" id="slots"></div><div class="hint" id="slotHint"></div>
+   <div class="sec">4 · ปริมาณ</div>
+   <div class="g3"><div><label>จำนวนชุด <i>*</i></label><input type="number" name="sets" min="1" value="10" required></div><div><label>A4 / ชุด</label><input type="number" name="a4" min="0" value="20"></div><div><label>A3 / ชุด</label><input type="number" name="a3" min="0" value="0"></div></div>
+   <div class="sec">5 · รูปแบบงาน</div>
+   <div class="g2"><div><label>โหมดการพิมพ์</label><select name="print"></select></div><div><label>ระดับความเร่งด่วน</label><div class="opt u" id="urg"></div></div></div>
+   <label>การเข้าเล่ม / อุปกรณ์เข้าเล่ม <i>*</i></label><select name="binding"></select>
    <div class="msg" id="err" role="alert"></div>
-   <button class="go" id="go" type="submit">ส่งคิวผลิตเอกสาร (รันเลขคิวอัตโนมัติ)</button>
+   <button class="go" id="go" type="submit">ส่งคิวผลิตเอกสาร</button>
   </form></section>
- <section class="card"><div class="hd"><div><h2>คิวผลิตเอกสาร & เข้าเล่มทั้งหมด</h2><div class="sub">แสดงเลขคิว โครงการ เล่มรายงาน จำนวนชุด และสถานะงาน</div></div><button class="chip" id="me">👤 ระบุตัวตน</button></div>
-  <div class="chips" id="flt"></div><div id="list"></div></section>
+ <section class="card list"><div class="lh"><h2>คิวผลิตเอกสาร & เข้าเล่ม</h2><p id="sub">เรียงตามวันที่ใกล้ถึงก่อน</p></div>
+  <div class="flt" id="flt"></div><div id="list"></div></section>
 </div>
 <script src="config.js"></script><script src="api.js"></script>
 <script>
 (function () {
-  var C = window.DOCS_CONFIG, A = window.DocsApi, $ = function (i) { return document.getElementById(i); }, f = $('f'), filter = 'ทั้งหมด', me = { name: localStorage.getItem('docsWho') || '', email: localStorage.getItem('docsEmail') || '' }, rows = [];
+  var C = window.DOCS_CONFIG, A = window.DocsApi, $ = function (i) { return document.getElementById(i); }, f = $('f'), rows = [], filter = 'todo', onlyMine = false, slot = C.SLOTS[0], urg = C.URGENCY[0];
+  var me = { name: localStorage.getItem('docsWho') || '', email: localStorage.getItem('docsEmail') || '' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var opt = function (a) { return a.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join(''); };
   var toast = function (m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); };
-  var thd = function (s) { var d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }); };
-  f.dept.innerHTML = opt(C.DEPTS); f.print.innerHTML = opt(C.PRINT); f.urgency.innerHTML = opt(C.URGENCY); f.binding.innerHTML = opt(C.BINDING); $('slot').innerHTML = opt(C.SLOTS);
-  f.start.value = f.end.value = A.iso(new Date()); f.requester.value = me.name; f.email.value = me.email;
-  f.start.onchange = function () { if (f.end.value < f.start.value) f.end.value = f.start.value; };
-  $('mode').onchange = function () { $('slot').disabled = this.value === 'all'; };
-  $('demo').hidden = !A.isDemo;
-  function chips() { $('flt').innerHTML = ['ทั้งหมด'].concat(C.STATUSES).map(function (s) { return '<button type="button" class="chip' + (s === filter ? ' on' : '') + '" data-s="' + esc(s) + '">' + esc(s) + '</button>'; }).join(''); }
-  $('flt').onclick = function (e) { var b = e.target.closest('.chip'); if (b) { filter = b.dataset.s; chips(); draw(); } };
-  function draw() {
-    var v = rows.filter(function (r) { return filter === 'ทั้งหมด' || r.status === filter; }).sort(function (a, b) { return String(b.start).localeCompare(a.start) || String(b.no).localeCompare(a.no); });
-    $('list').innerHTML = v.length ? v.map(function (r) {
-      var si = C.STATUSES.indexOf(r.status), ui = C.URGENCY.indexOf(r.urgency), when = r.start === r.end ? thd(r.start) : thd(r.start) + ' – ' + thd(r.end);
-      return '<article class="job"><div class="row"><span class="pill">' + esc(r.no) + '</span><span class="pill s' + Math.min(si, 4) + '">' + esc(r.status) + '</span>' + (ui > 0 ? '<span class="pill u' + ui + '">' + esc(r.urgency) + '</span>' : '') + '<span class="sp">' + when + ' (' + esc(r.slot) + ')</span></div>' +
-        '<h3>' + esc(r.title) + (r.extra ? ' · ' + esc(r.extra) : '') + '</h3><div class="pj">โครงการ: ' + esc(r.project) + '</div>' +
-        '<div class="meta"><span>จำนวน: ' + esc(r.sets) + ' ชุด • A4: ' + esc(r.a4) + ' หน้า/ชุด • A3: ' + esc(r.a3) + ' หน้า/ชุด</span><span>โหมด: ' + esc(r.print) + ' • เข้าเล่ม: ' + esc(r.binding) + '</span></div>' +
-        '<div class="by"><span>ผู้แจ้ง: <b>' + esc(r.requester) + '</b> (' + esc(r.dept) + ')</span></div>' +
-        (mine(r) ? '<div class="ops">' + C.STATUSES.filter(function (x) { return x !== r.status; }).map(function (x) { return '<button data-no="' + esc(r.no) + '" data-s="' + esc(x) + '">→ ' + esc(x) + '</button>'; }).join('') + (C.WITHDRAW_AFTER.indexOf(r.status) >= 0 ? '<button class="wd" data-wd="' + esc(r.no) + '">📦 เบิกวัสดุเพิ่มเติม (อ้างอิงคิวนี้)</button>' : '') + '</div>' : '<div class="note">อัปเดตได้เฉพาะงานของแอคเคาท์ตนเอง</div>') + '</article>';
-    }).join('') : '<p class="sub" style="margin-top:14px">ไม่มีงานในสถานะนี้</p>';
+  var D = function (s) { return new Date(s + 'T00:00:00'); }, today = A.iso(new Date());
+  var th = function (s, o) { var d = D(s); return isNaN(d) ? s : d.toLocaleDateString('th-TH', o); };
+  function dayLabel(s) { var n = Math.round((D(s) - D(today)) / 864e5), l = th(s, { weekday: 'short', day: 'numeric', month: 'short' }); return (n === 0 ? 'วันนี้ · ' : n === 1 ? 'พรุ่งนี้ · ' : n === -1 ? 'เมื่อวาน · ' : '') + l; }
+  var mine = function (r) { return A.isOwner(r, me); };
+  var GROUPS = { todo: C.BUSY, ready: ['พร้อมรับงาน'], closed: ['รับงานแล้ว', 'ยกเลิก'] };
+  var inF = function (r, k) { return k === 'all' || (GROUPS[k] ? GROUPS[k].indexOf(r.status) >= 0 : r.status === k); };
+  var FL = [['todo', 'ที่ต้องทำ'], ['รอคิวพิมพ์', 'รอคิวพิมพ์'], ['กำลังพิมพ์', 'กำลังพิมพ์'], ['กำลังเข้าเล่ม', 'กำลังเข้าเล่ม'], ['ready', 'พร้อมรับงาน'], ['closed', 'ปิดงาน'], ['all', 'ทั้งหมด']];
+
+  /* ---- ฟอร์ม ---- */
+  f.dept.innerHTML = opt(C.DEPTS); f.print.innerHTML = opt(C.PRINT); f.binding.innerHTML = opt(C.BINDING);
+  f.start.value = f.end.value = today; f.requester.value = me.name; f.email.value = me.email;
+  $('urg').innerHTML = C.URGENCY.map(function (u, i) { return '<button type="button" data-u="' + esc(u) + '" class="' + (i ? 'u' + i : '') + (i === 0 ? ' on' : '') + '">' + esc(u) + '</button>'; }).join('');
+  $('urg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; urg = b.dataset.u; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+  function slots() {
+    var all = C.SLOTS.concat([C.ALLDAY]), hint = '';
+    $('slots').innerHTML = all.map(function (s) {
+      var c = A.clash(rows, { start: f.start.value, end: f.end.value || f.start.value, slot: s });
+      if (c && s === slot) slot = '';
+      if (c && !hint) hint = 'ช่วงที่ขีดฆ่าถูกจองแล้ว (เช่น ' + c.no + ' ' + c.slot + ')';
+      return '<button type="button" data-s="' + esc(s) + '"' + (c ? ' disabled title="ชนกับ ' + esc(c.no) + '"' : '') + (s === slot ? ' class="on"' : '') + '>' + esc(s) + '</button>';
+    }).join('');
+    if (!slot) { var free = all.filter(function (s) { return !A.clash(rows, { start: f.start.value, end: f.end.value || f.start.value, slot: s }); })[0]; if (free) { slot = free; return slots(); } }
+    $('slotHint').textContent = hint;
   }
-  function mine(r) { return A.isOwner(r, me); }
-  function who() { $('me').textContent = me.name ? '👤 ' + me.name + ' (เปลี่ยน)' : '👤 ระบุตัวตน'; }
-  $('me').onclick = function () {
-    var n = prompt('ชื่อของคุณ (ตรงกับที่ลงงาน)', me.name); if (n === null) return; var m = prompt('อีเมลบริษัท (ถ้ามี)', me.email); if (m === null) m = me.email;
-    me = { name: n.trim(), email: m.trim() }; localStorage.setItem('docsWho', me.name); localStorage.setItem('docsEmail', me.email); who(); draw();
+  $('slots').onclick = function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; slot = b.dataset.s; slots(); };
+  f.start.onchange = function () { if (f.end.value < f.start.value) f.end.value = f.start.value; slots(); }; f.end.onchange = slots;
+  $('demo').hidden = !A.isDemo;
+  f.onsubmit = function (e) {
+    e.preventDefault(); var d = {}, err = $('err'); err.classList.remove('show');
+    new FormData(f).forEach(function (v, k) { d[k] = typeof v === 'string' ? v.trim() : v; });
+    if (!slot) { err.textContent = 'ไม่มีช่วงเวลาว่างในวันที่เลือก กรุณาเปลี่ยนวัน'; return err.classList.add('show'); }
+    d.slot = slot; d.urgency = urg; d.sets = +d.sets; d.a4 = +d.a4 || 0; d.a3 = +d.a3 || 0;
+    me = { name: d.requester, email: d.email || '' }; localStorage.setItem('docsWho', me.name); localStorage.setItem('docsEmail', me.email); who();
+    $('go').disabled = true;
+    A.create(d).then(function (r) { toast('ส่งคิวแล้ว: ' + r.no); f.project.value = f.title.value = f.extra.value = ''; filter = 'todo'; setTab('list'); return load(); })
+      .catch(function (x) { err.textContent = x.message; err.classList.add('show'); })
+      .then(function () { $('go').disabled = false; });
   };
+
+  /* ---- รายการ ---- */
+  function chips() {
+    $('flt').innerHTML = FL.map(function (x) { var n = rows.filter(function (r) { return inF(r, x[0]) && (!onlyMine || mine(r)); }).length; return '<button type="button" class="chip' + (x[0] === filter ? ' on' : '') + '" data-k="' + esc(x[0]) + '">' + esc(x[1]) + '<b>' + n + '</b></button>'; }).join('') +
+      '<button type="button" class="chip mine' + (onlyMine ? ' on' : '') + '" data-m="1">👤 งานของฉัน</button>';
+  }
+  $('flt').onclick = function (e) { var b = e.target.closest('.chip'); if (!b) return; if (b.dataset.m) { if (!me.name && !me.email) return $('me').click(); onlyMine = !onlyMine; } else filter = b.dataset.k; draw(); };
+  var t2m = function (s) { var m = /(\d+):/.exec(s || ''); return m ? +m[1] : -1; };
+  function card(r) {
+    var si = C.STATUSES.indexOf(r.status), ui = C.URGENCY.indexOf(r.urgency), fin = si >= 4, m = mine(r);
+    var when = (r.start !== r.end ? th(r.start, { day: 'numeric', month: 'short' }) + '–' + th(r.end, { day: 'numeric', month: 'short' }) + ' · ' : '') + (r.slot === C.ALLDAY ? 'ทั้งวัน' : r.slot.replace(/ /g, '').replace('-', '–') + ' น.');
+    var bars = [0, 1, 2, 3].map(function (i) { return '<i' + (si >= i && si < 5 ? ' class="on"' : '') + '></i>'; }).join('');
+    var ops = '';
+    if (m) {
+      var nx = C.STATUSES[si + 1] && si < 3 ? C.STATUSES[si + 1] : '';
+      ops = '<div class="ops">' + (nx ? '<button class="nx" data-no="' + esc(r.no) + '" data-s="' + esc(nx) + '">→ ' + esc(nx) + '</button>' : '') +
+        (C.WITHDRAW_AFTER.indexOf(r.status) >= 0 ? '<button class="wd" data-wd="' + esc(r.no) + '">📦 เบิกวัสดุเพิ่มเติม</button>' : '') +
+        '<select class="ln" data-no="' + esc(r.no) + '" aria-label="เปลี่ยนสถานะ"><option value="">เปลี่ยนสถานะ…</option>' + C.STATUSES.filter(function (x) { return x !== r.status; }).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>';
+    }
+    return '<article class="job s' + si + (ui > 0 && !fin ? ' u' + ui : '') + (m ? ' mine' : '') + (fin ? ' fin' : '') + '"><div class="top"><span class="no">' + esc(r.no) + '</span>' + (ui > 0 && !fin ? '<span class="ur u' + ui + '">' + esc(r.urgency) + '</span>' : '') + '<span class="when">' + esc(when) + '</span><span class="sp"></span><span class="st s' + si + '">' + esc(r.status) + '</span></div>' +
+      '<h3>' + esc(r.title) + (r.extra ? ' · ' + esc(r.extra) : '') + '</h3><div class="proj">' + esc(r.project) + '</div><div class="bars">' + bars + '</div>' +
+      '<dl class="spec"><div><dt>จำนวน</dt><dd>' + esc(r.sets) + ' ชุด</dd></div><div><dt>หน้า / ชุด</dt><dd>A4 ' + esc(r.a4) + ' · A3 ' + esc(r.a3) + '</dd></div><div><dt>โหมดพิมพ์</dt><dd>' + esc(r.print) + '</dd></div><div><dt>เข้าเล่ม</dt><dd>' + esc(r.binding) + '</dd></div></dl>' +
+      '<div class="foot"><span>ผู้แจ้ง <b>' + esc(r.requester) + '</b>' + (r.dept ? ' · ' + esc(r.dept) : '') + '</span>' + (m ? '<span class="tag">งานของฉัน</span>' : '') + '</div>' + ops + '</article>';
+  }
+  function draw() {
+    chips();
+    var asc = filter !== 'closed' && filter !== 'all', v = rows.filter(function (r) { return inF(r, filter) && (!onlyMine || mine(r)); });
+    v.sort(function (a, b) { var d = String(a.start).localeCompare(b.start) || t2m(a.slot) - t2m(b.slot) || String(a.no).localeCompare(b.no); return asc ? d : -d; });
+    var g = {}, order = []; v.forEach(function (r) { if (!g[r.start]) { g[r.start] = []; order.push(r.start); } g[r.start].push(r); });
+    $('list').innerHTML = v.length ? order.map(function (d) { return '<div class="day">' + esc(dayLabel(d)) + '<i>' + g[d].length + ' คิว</i></div>' + g[d].map(card).join(''); }).join('') + ((me.name || me.email) ? '' : '<p class="empty">กด “👤 ระบุตัวตน” เพื่อจัดการงานของคุณ</p>') : '<p class="empty">ไม่มีงานในมุมมองนี้</p>';
+    $('sub').textContent = asc ? 'เรียงตามวันที่ใกล้ถึงก่อน · เปลี่ยนสถานะได้เฉพาะงานของแอคเคาท์ตนเอง' : 'เรียงจากใหม่ไปเก่า';
+    $('tList').textContent = 'คิวทั้งหมด (' + rows.filter(function (r) { return inF(r, 'todo'); }).length + ')';
+  }
+  function setStatus(no, s) { A.setStatus(no, s, me).then(function () { toast('อัปเดตสถานะแล้ว'); load(); }).catch(function (x) { toast(x.message); }); }
+  $('list').onclick = function (e) {
+    var w = e.target.closest('[data-wd]'); if (w) return withdraw(w.dataset.wd);
+    var b = e.target.closest('button[data-s]'); if (b) setStatus(b.dataset.no, b.dataset.s);
+  };
+  $('list').onchange = function (e) { var s = e.target.closest('select[data-no]'); if (s && s.value) setStatus(s.dataset.no, s.value); };
   function withdraw(no) {
     var r = rows.filter(function (x) { return x.no === no; })[0]; if (!r) return;
     var items = (C.BIND_MATERIALS[r.binding] || []).map(function (m) { return m.code + ':' + Math.max(1, Math.round(m.per * r.sets)); }).join(',');
     var q = new URLSearchParams({ ref: r.no, project: r.project, title: r.title, who: r.requester, bookName: C.STOCK_BOOK, items: items }).toString();
-    if (window.parent !== window) window.parent.postMessage({ type: 'hub-open', id: 'stock', query: q }, location.origin);
-    else window.open('../stock/index.html?' + q, '_blank');
+    if (window.parent !== window) window.parent.postMessage({ type: 'hub-open', id: 'stock', query: q }, location.origin); else window.open('../stock/index.html?' + q, '_blank');
   }
-  $('list').onclick = function (e) {
-    var w = e.target.closest('[data-wd]'); if (w) return withdraw(w.dataset.wd);
-    var b = e.target.closest('.ops button[data-s]'); if (!b) return;
-    A.setStatus(b.dataset.no, b.dataset.s, me).then(function () { toast('อัปเดตสถานะแล้ว'); load(); }).catch(function (x) { toast(x.message); });
+
+  /* ---- ตัวตน / แท็บมือถือ / โหลด ---- */
+  function who() { var b = $('me'); b.textContent = me.name ? '👤 ' + me.name + ' · เปลี่ยน' : '👤 ระบุตัวตน'; b.classList.toggle('set', !!me.name); }
+  $('me').onclick = function () {
+    var n = prompt('ชื่อของคุณ (ตรงกับที่ลงงาน)', me.name); if (n === null) return; var m = prompt('อีเมลบริษัท (ถ้ามี)', me.email); if (m === null) m = me.email;
+    me = { name: n.trim(), email: m.trim() }; localStorage.setItem('docsWho', me.name); localStorage.setItem('docsEmail', me.email); f.requester.value = me.name; f.email.value = me.email; who(); draw();
   };
-  function load() { return Promise.all([A.list(), A.nextNo()]).then(function (r) { rows = r[0]; $('next').textContent = 'คิวถัดไป: ' + r[1]; draw(); }).catch(function (e) { $('list').innerHTML = '<p class="sub">โหลดข้อมูลไม่ได้: ' + esc(e.message) + '</p>'; }); }
-  f.onsubmit = function (e) {
-    e.preventDefault(); var d = {}, err = $('err'); err.classList.remove('show');
-    new FormData(f).forEach(function (v, k) { d[k] = typeof v === 'string' ? v.trim() : v; });
-    if ($('mode').value === 'all') d.slot = C.ALLDAY;
-    d.sets = +d.sets; d.a4 = +d.a4; d.a3 = +d.a3; me = { name: d.requester, email: d.email || '' }; localStorage.setItem('docsWho', me.name); localStorage.setItem('docsEmail', me.email); who();
-    $('go').disabled = true;
-    A.create(d).then(function (r) { toast('ส่งคิวแล้ว: ' + r.no); f.project.value = f.title.value = f.extra.value = ''; return load(); })
-      .catch(function (x) { err.textContent = x.message; err.classList.add('show'); })
-      .then(function () { $('go').disabled = false; });
-  };
-  who(); chips(); load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
+  function setTab(t) { document.body.className = 't-' + t; $('tList').classList.toggle('on', t === 'list'); $('tForm').classList.toggle('on', t === 'form'); }
+  $('tForm').onclick = function () { setTab('form'); }; $('tList').onclick = function () { setTab('list'); };
+  function load() { return Promise.all([A.list(), A.nextNo()]).then(function (r) { rows = r[0]; $('next').textContent = 'คิวถัดไป ' + r[1]; slots(); draw(); }).catch(function (e) { $('list').innerHTML = '<p class="empty">โหลดข้อมูลไม่ได้: ' + esc(e.message) + '</p>'; }); }
+  who(); slots(); load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
 })();
 </script></body></html>

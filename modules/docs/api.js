@@ -48,7 +48,7 @@ window.DocsApi = (function () {
       if (!isOwner(r, who)) return Promise.reject(new Error('อัปเดตได้เฉพาะงานของแอคเคาท์ตนเอง'));
       r.status = status; save(rows); return wrap(true);
     },
-    isOwner: isOwner,
+    isOwner: isOwner, clash: clash,
     iso: iso
   };
 })();

@@ -28,6 +28,7 @@ window.DocsApi = (function () {
   function unwrap(res) { return res.json().then(function (j) { if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data; }); }
   function get(p) { var u = new URL(C.API_URL); Object.keys(p).forEach(function (k) { u.searchParams.set(k, p[k]); }); return fetch(u).then(unwrap); }
   function post(b) { return fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(unwrap); }
+  function isOwner(r, who) { who = who || {}; return !!((r.email && who.email && String(r.email).toLowerCase() === String(who.email).toLowerCase()) || (!r.email && who.name && r.requester === who.name)); }
   var wrap = function (v) { return Promise.resolve(v); };
   return {
     isDemo: demo,
@@ -39,11 +40,15 @@ window.DocsApi = (function () {
       if (c) return Promise.reject(new Error('ช่วงเวลานี้ชนกับคิว ' + c.no + ' (' + c.slot + ') กรุณาเลือกช่วงอื่น'));
       var r = Object.assign({}, d, { no: nextNo(rows), status: 'รอคิวพิมพ์', createdAt: new Date().toISOString() }); rows.push(r); save(rows); return wrap(r);
     },
-    setStatus: function (no, status, pin) {
-      if (!demo) return post({ action: 'status', no: no, status: status, pin: pin });
-      if (pin !== C.DEMO_PIN) return Promise.reject(new Error('PIN ไม่ถูกต้อง'));
-      var rows = load(); rows.forEach(function (r) { if (r.no === no) r.status = status; }); save(rows); return wrap(true);
+    // who = { email, name } ของผู้ใช้ที่กด — อัปเดตได้เฉพาะเจ้าของงาน (เดโมตรวจฝั่งเบราว์เซอร์ ของจริงต้องตรวจจากบัญชีที่ล็อกอิน)
+    setStatus: function (no, status, who) {
+      if (!demo) return post({ action: 'status', no: no, status: status, email: who.email, name: who.name });
+      var rows = load(), r = rows.filter(function (x) { return x.no === no; })[0];
+      if (!r) return Promise.reject(new Error('ไม่พบคิว ' + no));
+      if (!isOwner(r, who)) return Promise.reject(new Error('อัปเดตได้เฉพาะงานของแอคเคาท์ตนเอง'));
+      r.status = status; save(rows); return wrap(true);
     },
+    isOwner: isOwner,
     iso: iso
   };
 })();

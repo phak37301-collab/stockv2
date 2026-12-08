@@ -92,7 +92,7 @@
     el.className = 'frame-wrap'; el.innerHTML = frameHtml(m);
     var f = document.createElement('iframe'), ld = el.querySelector('.loading'), slow = el.querySelector('.slow');
     var timer = setTimeout(function () { slow.classList.add('show'); }, 10000);
-    f.title = m.title; f.setAttribute('allow', 'clipboard-write'); f.src = withEmbed(m.url);
+    f.title = m.title; f.setAttribute('allow', 'clipboard-write'); f.src = withEmbed(m._open || m.url); m._open = '';
     f.addEventListener('load', function () { clearTimeout(timer); ld.classList.add('done'); });
     el.appendChild(f); view.appendChild(el);
     return el;
@@ -138,4 +138,11 @@
     document.addEventListener('click', function (e) { if (!e.target.closest('.gs')) gr.hidden = true; });
   }
   if (window.HubOverview) HubOverview.start();
+  /* ---------- เปิดโมดูลอื่นจากในโมดูล (postMessage) เช่น คิวผลิต -> เบิกวัสดุอ้างอิงเลขคิว ---------- */
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (e.origin !== location.origin || !d || d.type !== 'hub-open' || !BY[d.id] || BY[d.id].status !== 'ready') return;
+    var m = BY[d.id], url = m.url.split('?')[0] + '?' + String(d.query || '').replace(/^\?/, ''), el = $('v-' + d.id), f = el && el.querySelector('iframe');
+    if (f) f.src = withEmbed(url); else m._open = url;
+    if (location.hash === '#/' + d.id) { /* อยู่หน้านี้แล้ว: ต้องสลับหน้าใหม่ให้ iframe แสดง */ go(d.id); } else location.hash = '#/' + d.id;
+  });
 })();

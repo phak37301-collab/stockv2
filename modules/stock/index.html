@@ -4041,5 +4041,26 @@ function toggleFab(force) {
 })();
 </script>
 
+<script>
+/* เบิกเพิ่มเติมจากคิวผลิต (เปิดมาพร้อม ?ref=PRT-xxx&project=...&title=...&items=BK001:10,BK009:10&bookName=เข้าเล่ม) */
+(function () {
+  var q = new URLSearchParams(location.search), ref = q.get('ref'); if (!ref) return;
+  var tries = 0, stage = 0, t = setInterval(function () {
+    if (++tries > 120) return clearInterval(t);
+    var sel = document.getElementById('bookSel'); if (!sel || !sel.options.length || !window.book) return;
+    if (stage === 0) {
+      stage = 1; var bn = q.get('bookName') || '', o = Array.prototype.filter.call(sel.options, function (x) { return bn && x.text.indexOf(bn) >= 0; })[0];
+      if (o && sel.value !== o.value) { sel.value = o.value; switchBook(o.value); return; }
+    }
+    if (!materials.length) return; clearInterval(t);
+    outCart.length = 0;
+    (q.get('items') || '').split(',').filter(Boolean).forEach(function (p) { var a = p.split(':'), m = materials.filter(function (x) { return x.code === a[0]; })[0]; if (m) outCart.push({ code: m.code, name: m.name, unit: m.unit, qty: +a[1] || 1 }); });
+    openTx('out');
+    document.getElementById('out_note').value = '[อ้างอิงคิว ' + ref + '] โครงการ: ' + (q.get('project') || '-') + ' · เล่ม: ' + (q.get('title') || '-');
+    if (q.get('who') && !document.getElementById('out_person').value) document.getElementById('out_person').value = q.get('who');
+    paintCart();
+  }, 300);
+})();
+</script>
 </body>
 </html>

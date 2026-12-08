@@ -1,9 +1,8 @@
 /**
  * Code.gs — หลังบ้านโมดูล "คิวผลิตเอกสาร & เข้าเล่ม" (Google Apps Script)
  * วิธีติดตั้ง: สร้างโปรเจกต์ Apps Script (ผูกกับ Google Sheet ที่จะเก็บข้อมูล) → วางไฟล์นี้ →
- *   Project Settings > Script properties: เพิ่ม OPERATOR_PIN = รหัสผู้ผลิต
  *   Deploy > New deployment > Web app: Execute as = Me, Who has access = Anyone → คัดลอก URL (/exec) ไปใส่ config.js (API_URL)
- * หมายเหตุ: ใครรู้ URL ก็เรียก list ได้ (เดโมเท่านั้น) — ของจริงต้องผูกกับล็อกอินบริษัท
+ * หมายเหตุ: การอัปเดตสถานะอนุญาตเฉพาะเจ้าของงาน (ตรวจจากอีเมลที่ส่งมา) แต่เดโมนี้ยังไม่ยืนยันตัวตน — ของจริงต้องตรวจจากบัญชีที่ล็อกอิน (Google Sign-In) ก่อนใช้งานจริง
  */
 var SHEET = 'คิวผลิต';
 var HEAD = ['no', 'title', 'project', 'extra', 'requester', 'email', 'dept', 'start', 'end', 'slot', 'sets', 'a4', 'a3', 'print', 'urgency', 'binding', 'status', 'createdAt'];
@@ -73,10 +72,14 @@ function create_(d) {
 }
 
 function setStatus_(b) {
-  var pin = PropertiesService.getScriptProperties().getProperty('OPERATOR_PIN');
-  if (!pin || String(b.pin) !== String(pin)) throw new Error('PIN ไม่ถูกต้อง');
   if (STATUSES.indexOf(b.status) < 0) throw new Error('สถานะไม่ถูกต้อง');
-  var sh = sheet_(), vals = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
-  for (var i = 0; i < vals.length; i++) if (vals[i][0] === b.no) { sh.getRange(i + 2, HEAD.indexOf('status') + 1).setValue(b.status); return true; }
+  var sh = sheet_(), n = sh.getLastRow(); if (n < 2) throw new Error('ไม่พบคิว ' + b.no);
+  var vals = sh.getRange(2, 1, n - 1, HEAD.length).getValues(), iE = HEAD.indexOf('email'), iR = HEAD.indexOf('requester');
+  for (var i = 0; i < vals.length; i++) {
+    if (vals[i][0] !== b.no) continue;
+    var em = String(vals[i][iE] || '').toLowerCase(), mine = em ? em === String(b.email || '').toLowerCase() : String(vals[i][iR]) === String(b.name || '');
+    if (!mine) throw new Error('อัปเดตได้เฉพาะงานของแอคเคาท์ตนเอง');
+    sh.getRange(i + 2, HEAD.indexOf('status') + 1).setValue(b.status); return true;
+  }
   throw new Error('ไม่พบคิว ' + b.no);
 }

@@ -104,7 +104,7 @@
     current = id;
     var m = BY[id], isOv = id === 'overview';
     document.body.classList.remove('drawer'); $('menuBtn').setAttribute('aria-expanded', 'false');
-    if (isOv && !$('v-overview')) { var o = document.createElement('section'); o.id = 'v-overview'; o.dataset.id = 'overview'; o.innerHTML = overview(); view.appendChild(o); }
+    if (isOv && !$('v-overview')) { var o = document.createElement('section'); o.id = 'v-overview'; o.dataset.id = 'overview'; if (window.HubOverview) { view.appendChild(o); HubOverview.mount(o); } else { o.innerHTML = overview(); view.appendChild(o); } }
     if (!isOv) ensure(m);
     Array.prototype.forEach.call(view.children, function (v) { v.hidden = v.dataset.id !== id; });
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) { if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -127,4 +127,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer(false); });
   window.addEventListener('hashchange', function () { go(parse()); });
   buildNav(); go(parse());
+  /* ---------- ค้นหารวม ---------- */
+  var gs = $('gSearch'), gr = $('gRes');
+  if (gs && window.HubOverview) {
+    gs.addEventListener('input', function () {
+      var r = HubOverview.search(gs.value);
+      gr.hidden = !r.length; gr.innerHTML = r.map(function (j) { return '<a href="#/' + (j.src === 'docs' ? 'docs' : 'car-admin') + '"><b>' + esc(j.id) + '</b> ' + esc(j.title) + '<br><small>' + esc([j.st, j.who].filter(Boolean).join(' • ')) + '</small></a>'; }).join('');
+    });
+    gr.addEventListener('click', function () { gr.hidden = true; gs.value = ''; });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.gs')) gr.hidden = true; });
+  }
+  if (window.HubOverview) HubOverview.start();
 })();

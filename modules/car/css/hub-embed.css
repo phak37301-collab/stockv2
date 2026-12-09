@@ -17,3 +17,6 @@ html.hub[data-theme="dark"] {
 }
 html.hub[data-theme="dark"] .hero { color: #fff; }
 html.hub[data-theme="dark"] .hero .btn, html.hub[data-theme="dark"] .hero .chip.on { color: #fff; }
+
+/* หน้าผู้จัดคิวใน Hub: ชื่อหน้าอยู่บนแถบ Hub แล้ว ไม่ต้องซ้ำ */
+html.hub body.wide main > h1 { display: none; }

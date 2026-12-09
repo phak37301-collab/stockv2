@@ -6,6 +6,7 @@
   var MODS = C.modules || [], BY = {};
   MODS.forEach(function (m) { BY[m.id] = m; });
   var $ = function (id) { return document.getElementById(id); };
+  var AUTH = { state: {}, ready: {}, pending: {}, seq: 0 };
   var theme = document.documentElement.dataset.theme || 'light';
   function applyTheme(t) {
     theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('hubTheme', t); } catch (e) {}
@@ -74,8 +75,8 @@
       '<h2 class="sec-h">บริการทั้งหมด</h2><div class="cards">' + svc.map(card).join('') + '</div>' +
       '<div class="two" style="margin-top:32px">' +
       '<section class="panel"><h3>สำหรับผู้ดูแลระบบ</h3><ol class="steps">' +
-      '<li><span class="n">1</span><span><b>ระบบเบิกวัสดุ</b> — กดปุ่ม “เข้าสู่ระบบ” ที่มุมขวาบนของหน้าระบบ แล้วใช้รหัสแอดมิน เพื่อดูคำขอ อนุมัติ และออกรายงาน</span></li>' +
-      (adm.length ? '<li><span class="n">2</span><span><b>จัดคิวแมสเซนเจอร์</b> — เปิดเมนู <a href="#/' + esc(adm[0].id) + '" style="color:var(--primary);font-weight:700;text-decoration:underline">' + esc(adm[0].title) + '</a> แล้วกรอก PIN ผู้จัดคิว</span></li>' : '') +
+      '<li><span class="n">1</span><span><b>เข้าสู่ระบบครั้งเดียว</b> — กดปุ่ม “เข้าสู่ระบบผู้ดูแล” ที่แถบบนสุด ใช้ได้ทั้งระบบเบิกวัสดุ (อนุมัติ/รายงาน) และหน้าจัดคิวแมสเซนเจอร์</span></li>' +
+      (adm.length ? '<li><span class="n">2</span><span><b>จัดคิวแมสเซนเจอร์</b> — เปิดเมนู <a href="#/' + esc(adm[0].id) + '" style="color:var(--primary);font-weight:700;text-decoration:underline">' + esc(adm[0].title) + '</a> หลังเข้าสู่ระบบผู้ดูแลแล้ว</span></li>' : '') +
       '</ol></section>' +
       '<section class="panel"><h3>แผนพัฒนา</h3><ul class="rm">' + rm + '</ul></section></div>' +
       '<p class="foot">' + esc(C.name || 'Support Hub') + (C.version ? ' · ' + esc(C.version) : '') + '</p></div>';
@@ -95,7 +96,7 @@
     if (el) return el;
     el = document.createElement('section'); el.id = 'v-' + m.id; el.dataset.id = m.id;
     if (m.status !== 'ready' || !m.url) { el.innerHTML = soonPanel(m); view.appendChild(el); return el; }
-    el.className = 'frame-wrap'; el.innerHTML = frameHtml(m);
+    el.className = 'frame-wrap'; el.innerHTML = frameHtml(m); AUTH.ready[m.id] = false;
     var f = document.createElement('iframe'), ld = el.querySelector('.loading'), slow = el.querySelector('.slow');
     var timer = setTimeout(function () { slow.classList.add('show'); }, 10000);
     f.title = m.title; f.setAttribute('allow', 'clipboard-write'); f.src = withEmbed(m._open || m.url); m._open = '';
@@ -124,7 +125,7 @@
   }
   $('reloadBtn').addEventListener('click', function () {
     var el = $('v-' + current), f = el && el.querySelector('iframe'); if (!f) return;
-    var ld = el.querySelector('.loading'); if (ld) ld.classList.remove('done');
+    var ld = el.querySelector('.loading'); if (ld) ld.classList.remove('done'); AUTH.ready[current] = false;
     try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; }
   });
   function drawer(open) { document.body.classList.toggle('drawer', open); $('menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
@@ -144,11 +145,107 @@
     document.addEventListener('click', function (e) { if (!e.target.closest('.gs')) gr.hidden = true; });
   }
   if (window.HubOverview) HubOverview.start();
+  /* ---------- เข้าสู่ระบบผู้ดูแล: ปุ่มเดียวที่ Hub ส่งรหัสให้แต่ละโมดูลตรวจเอง ----------
+   * โมดูลที่มี auth ใน hub.config.js จะรับข้อความ hub-auth {secret, reqId} แล้วตอบ hub-auth-result {ok, locked, err}
+   * รายงานสถานะด้วย hub-auth-state {admin} ขอให้ Hub เปิดกล่องล็อกอินด้วย hub-login-request
+   * hub ไม่เก็บรหัสเอง: โมดูลเก็บใน sessionStorage ของมันตามเดิม (Hub อ่านคีย์ไว้ดูว่าเข้าสู่ระบบอยู่หรือไม่) */
+  var authMods = function () { return MODS.filter(function (m) { return m.auth && m.status === 'ready' && m.url; }); };
+  var frameOf = function (id) { var el = $('v-' + id); return el && el.querySelector('iframe'); };
+  var authOn = function () { return authMods().some(function (m) { return AUTH.state[m.id]; }); };
+  authMods().forEach(function (m) { try { AUTH.state[m.id] = !!sessionStorage.getItem(m.auth.store); } catch (e) {} });
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'upd-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<span>' + esc(msg) + '</span>';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200);
+  }
+  function paintAuth() {
+    var on = authOn(), b = $('authBtn'); if (!b) return;
+    b.hidden = !authMods().length;
+    b.classList.toggle('on', on);
+    $('authTxt').textContent = on ? 'ผู้ดูแล · ออกจากระบบ' : 'เข้าสู่ระบบผู้ดูแล';
+    b.title = on ? 'ออกจากระบบผู้ดูแลของทุกระบบ' : 'เข้าสู่ระบบผู้ดูแล (ครั้งเดียวใช้ได้ทุกระบบ)';
+    b.setAttribute('aria-label', b.title);
+    $('authIc').innerHTML = on ? '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>' : '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  }
+  function preload(m) { var el = ensure(m); if (current !== m.id) el.hidden = true; }   // โหลด iframe ไว้เบื้องหลังเพื่อให้โมดูลตรวจรหัสได้
+  function whenReady(id, ms) {
+    return new Promise(function (ok, no) {
+      var t0 = Date.now();
+      (function chk() { if (AUTH.ready[id]) return ok(); if (Date.now() - t0 > ms) return no(); setTimeout(chk, 150); })();
+    });
+  }
+  function verify(m, secret) {
+    return new Promise(function (resolve) {
+      preload(m);
+      whenReady(m.id, 25000).then(function () {
+        var id = ++AUTH.seq, f = frameOf(m.id);
+        var t = setTimeout(function () { delete AUTH.pending[id]; resolve({ ok: false, err: 'ระบบนี้ไม่ตอบสนอง ลองใหม่อีกครั้ง' }); }, 25000);
+        AUTH.pending[id] = function (r) { clearTimeout(t); resolve(r); };
+        f.contentWindow.postMessage({ type: 'hub-auth', secret: secret, reqId: id }, location.origin);
+      }, function () { resolve({ ok: false, err: 'เปิดระบบนี้ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่' }); });
+    });
+  }
+  function logoutAll() {
+    authMods().forEach(function (m) {
+      try { sessionStorage.removeItem(m.auth.store); } catch (e) {}
+      AUTH.state[m.id] = false;
+      var f = frameOf(m.id); if (f && AUTH.ready[m.id]) { try { f.contentWindow.postMessage({ type: 'hub-logout' }, location.origin); } catch (e) {} }
+    });
+    paintAuth(); toast('ออกจากระบบผู้ดูแลแล้ว');
+  }
+  var modal = $('authModal'), authBusy = false;
+  function openAuth() {
+    var mods = authMods(); if (!mods.length) return;
+    $('authOv').innerHTML = mods.map(function (m) {
+      return '<label for="ov-' + esc(m.id) + '">' + esc(m.auth.what) + ' <small>(' + esc(m.title) + ')</small></label>' +
+        '<input id="ov-' + esc(m.id) + '" data-m="' + esc(m.id) + '" type="password" autocomplete="off" placeholder="เว้นว่าง = ใช้รหัสผ่านด้านบน">';
+    }).join('');
+    $('authOv').hidden = true; $('authMore').setAttribute('aria-expanded', 'false'); $('authMore').hidden = mods.length < 2;
+    $('authRes').innerHTML = ''; $('authPw').value = '';
+    modal.hidden = false; setTimeout(function () { $('authPw').focus(); }, 30);
+  }
+  function closeAuth() { if (authBusy) return; modal.hidden = true; }
+  function resRow(m, cls, txt) { return '<li class="' + cls + '"><b>' + esc(m.title) + '</b><span>' + esc(txt) + '</span></li>'; }
+  $('authBtn').addEventListener('click', function () { if (authOn()) logoutAll(); else openAuth(); });
+  $('authCancel').addEventListener('click', closeAuth);
+  modal.addEventListener('mousedown', function (e) { if (e.target === modal) closeAuth(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeAuth(); });
+  $('authMore').addEventListener('click', function () { var h = !$('authOv').hidden; $('authOv').hidden = h; this.setAttribute('aria-expanded', h ? 'false' : 'true'); });
+  $('authForm').addEventListener('submit', function (e) {
+    e.preventDefault(); if (authBusy) return;
+    var pw = $('authPw').value, mods = authMods(), rows = {}, paint = function () { $('authRes').innerHTML = mods.map(function (m) { return rows[m.id] || ''; }).join(''); };
+    var ov = {}; Array.prototype.forEach.call($('authOv').querySelectorAll('input'), function (i) { if (i.value.trim()) ov[i.dataset.m] = i.value.trim(); });
+    authBusy = true; $('authGo').disabled = true; $('authGo').textContent = 'กำลังตรวจสอบ…';
+    var jobs = mods.map(function (m) {
+      var secret = ov[m.id] || pw;
+      if (!secret) { rows[m.id] = resRow(m, 'bad', 'ยังไม่ได้กรอกรหัส'); paint(); return Promise.resolve(false); }
+      rows[m.id] = resRow(m, 'wait', 'กำลังตรวจสอบ…'); paint();
+      return verify(m, secret).then(function (r) {
+        if (r.ok) { AUTH.state[m.id] = true; rows[m.id] = resRow(m, 'ok', 'เข้าสู่ระบบแล้ว'); }
+        else rows[m.id] = resRow(m, 'bad', r.locked ? 'ใส่รหัสผิดหลายครั้ง เครื่องนี้ถูกล็อกชั่วคราว 10 นาที' : (r.err || m.auth.what + 'ไม่ถูกต้อง'));
+        paint(); paintAuth(); return !!r.ok;
+      });
+    });
+    Promise.all(jobs).then(function (res) {
+      authBusy = false; $('authGo').disabled = false; $('authGo').textContent = 'เข้าสู่ระบบ';
+      var okN = res.filter(Boolean).length;
+      if (okN === res.length) { setTimeout(function () { modal.hidden = true; toast('เข้าสู่ระบบผู้ดูแลแล้ว'); }, 600); }
+      else { $('authOv').hidden = false; $('authMore').setAttribute('aria-expanded', 'true'); $('authPw').select(); }   // บางระบบรหัสไม่ตรง: เปิดช่องรหัสแยกให้กรอก
+    });
+  });
+  paintAuth();
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (e.origin !== location.origin || !d || !d.id || !BY[d.id] || !BY[d.id].auth) return;
+    var f = frameOf(d.id); if (!f || e.source !== f.contentWindow) return;
+    if (d.type === 'hub-ready') AUTH.ready[d.id] = true;
+    else if (d.type === 'hub-auth-result') { var cb = AUTH.pending[d.reqId]; if (cb) { delete AUTH.pending[d.reqId]; cb(d); } }
+    else if (d.type === 'hub-auth-state') { AUTH.state[d.id] = !!d.admin; paintAuth(); }
+    else if (d.type === 'hub-login-request') { if (!authOn() || !AUTH.state[d.id]) openAuth(); }
+  });
   /* ---------- เปิดโมดูลอื่นจากในโมดูล (postMessage) เช่น คิวผลิต -> เบิกวัสดุอ้างอิงเลขคิว ---------- */
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.origin !== location.origin || !d || d.type !== 'hub-open' || !BY[d.id] || BY[d.id].status !== 'ready') return;
     var m = BY[d.id], url = m.url.split('?')[0] + '?' + String(d.query || '').replace(/^\?/, ''), el = $('v-' + d.id), f = el && el.querySelector('iframe');
-    if (f) f.src = withEmbed(url); else m._open = url;
+    if (f) { AUTH.ready[d.id] = false; f.src = withEmbed(url); } else m._open = url;
     if (location.hash === '#/' + d.id) { /* อยู่หน้านี้แล้ว: ต้องสลับหน้าใหม่ให้ iframe แสดง */ go(d.id); } else location.hash = '#/' + d.id;
   });
 })();

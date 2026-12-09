@@ -12,6 +12,8 @@
  *  audience  ข้อความบอกว่าใครใช้   note  ข้อความกำกับสั้นๆ (เช่น ต้องใช้ PIN)
  *  quick     ชื่อปุ่มทางลัดบนแถบหัวหน้าภาพรวม (เว้นว่าง = ไม่แสดงทางลัด)
  *  also      ปุ่มรองบนการ์ด: { id, label }
+ *  auth      โมดูลที่มีสิทธิ์ผู้ดูแล: { store: ชื่อคีย์ใน sessionStorage ที่โมดูลเก็บรหัส, what: ชื่อรหัสที่แสดงในกล่องล็อกอิน }
+ *            Hub จะส่งรหัสให้โมดูลตรวจผ่าน postMessage (ดู hub.js ส่วน "เข้าสู่ระบบผู้ดูแล")
  * ===================================================================== */
 window.HUB_CONFIG = {
   name: 'Support Hub',
@@ -21,9 +23,10 @@ window.HUB_CONFIG = {
     {
       id: 'stock', no: '1', group: 'service', icon: 'box', accent: 'amber',
       title: 'เบิกอุปกรณ์ & สต็อก', quick: 'เบิกวัสดุ',
-      desc: 'เบิก–คืนวัสดุสำนักงาน ตรวจยอดคงเหลือ และอนุมัติคำขอ แอดมินเข้าสู่ระบบจากภายในหน้าระบบเพื่อดูคำขอและรายงาน',
+      desc: 'เบิก–คืนวัสดุสำนักงาน ตรวจยอดคงเหลือ และอนุมัติคำขอ ผู้ดูแลเข้าสู่ระบบจากปุ่มบนแถบหัวของเว็บเพื่อดูคำขอและรายงาน',
       audience: 'พนักงานทุกคน · แอดมินคลัง',
-      url: 'modules/stock/index.html', status: 'ready', open: 'เปิดระบบเบิกวัสดุ'
+      url: 'modules/stock/index.html', status: 'ready', open: 'เปิดระบบเบิกวัสดุ',
+      auth: { store: 'adm', what: 'รหัสผ่านแอดมินคลัง' }
     },
     {
       id: 'docs', no: '2', group: 'service', icon: 'printer', accent: 'indigo',
@@ -44,8 +47,9 @@ window.HUB_CONFIG = {
       id: 'car-admin', group: 'admin', icon: 'shield', accent: 'green',
       title: 'จัดคิวแมสเซนเจอร์',
       desc: 'สำหรับผู้จัดคิว: รับเรื่อง มอบหมายผู้ดำเนินการ และปิดงาน',
-      audience: 'ผู้จัดคิว', note: 'ต้องใช้ PIN ผู้จัดคิว',
-      url: 'modules/car/admin/index.html', status: 'ready', hideCard: true
+      audience: 'ผู้จัดคิว', note: 'ต้องเข้าสู่ระบบผู้ดูแล',
+      url: 'modules/car/admin/index.html', status: 'ready', hideCard: true,
+      auth: { store: 'vb_pin', what: 'PIN ผู้จัดคิว' }
     }
   ],
   roadmap: [

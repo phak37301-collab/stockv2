@@ -794,6 +794,18 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
 /* โหมดฝังใน Support Hub */
 html.hub .hero-paw{display:none!important}
 html.hub .nav:has(#catLbl){display:none!important}
+/* ล็อกอินทำที่แถบบนของ Hub (ปุ่มเดียว) จึงซ่อนปุ่มของโมดูลเอง */
+html.hub #adminBtn{display:none!important}
+/* หัวเว็บในโมดูลเหลือแถวเดียว: ชื่อระบบ/โลโก้ซ้ำกับชื่อหน้าบนแถบ Hub จึงซ่อน เหลือแต่ตัวเลือกชีท + ปุ่มใช้งาน */
+html.hub{scroll-padding-top:72px}
+html.hub .hdr .t-row{display:none!important}
+html.hub .hdr.hdr{display:flex!important;flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 16px!important;border:0!important;border-bottom:1px solid #e6e9f2!important;border-radius:0!important;background:rgba(255,255,255,.94)!important;box-shadow:none!important}
+html.hub #hdrCtl{display:flex!important;flex:1 1 auto;min-width:0;width:auto!important;align-items:center;gap:10px}
+html.hub .hdr .selw{flex:0 1 auto;min-width:0;max-width:100%}
+html.hub #bookSel{width:auto!important;max-width:100%}
+html.hub .hdr-act{position:static!important;margin-left:auto;gap:.5rem}
+html.hub .hdr-act .icon-btn{width:40px;height:40px;padding:0}
+@media(max-width:639px){html.hub .hdr.hdr{flex-wrap:wrap;padding:8px 12px!important}html.hub #hdrCtl{flex-wrap:wrap}}
 </style>
 <script>
 /* โหมดมืดตามสวิตช์ของ Support Hub — โมดูลนี้ใช้สีตายตัวเยอะ จึงใช้การกลับสี (ประมาณ) ไม่ใช่ธีมเต็ม */
@@ -1242,6 +1254,7 @@ function applyRole() {
   if (!isAdmin) { try { switchTab('inventory'); } catch (e) {} closeTx(); }
   paintWho();
   isAdmin ? loadRequests(true) : paintMyReqs();
+  if (window.hubAuthState) window.hubAuthState();   // บอก Support Hub (ถ้าฝังอยู่) ว่าสิทธิ์แอดมินเปลี่ยน
 }
 function setAdminBusy(on) {
   const i = $('adminIcon'), b = $('adminBtn');
@@ -4070,6 +4083,22 @@ function toggleFab(force) {
     if (q.get('who') && !document.getElementById('out_person').value) document.getElementById('out_person').value = q.get('who');
     paintCart();
   }, 300);
+})();
+</script>
+<script>
+/* ===== ล็อกอินผ่าน Support Hub ===== เมื่อฝังใน Hub (?embed=1): Hub ส่งรหัสมาตรวจ (hub-auth) / สั่งออกจากระบบ (hub-logout) แล้วโมดูลรายงานสถานะกลับ ===== */
+(function () {
+  if (!HUB_EMBED || window.parent === window) return;
+  function post(m) { try { m.id = 'stock'; window.parent.postMessage(m, location.origin); } catch (e) {} }
+  window.hubAuthState = function () { post({ type: 'hub-auth-state', admin: !!isAdmin }); };
+  addEventListener('message', async function (e) {
+    var d = e.data; if (e.origin !== location.origin || e.source !== window.parent || !d) return;
+    if (d.type === 'hub-auth') {
+      var r; try { r = await adminLogin(String(d.secret || '')); } catch (x) { r = { err: (x && x.message) || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' }; }
+      post({ type: 'hub-auth-result', reqId: d.reqId, ok: r === true, locked: !!(r && r.locked), err: (r && r.err) || '' });
+    } else if (d.type === 'hub-logout') { if (isAdmin) adminLogout(); }
+  });
+  post({ type: 'hub-ready' });
 })();
 </script>
 </body>

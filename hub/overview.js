@@ -12,7 +12,7 @@ window.HubOverview = (function () {
   function slotOf(time) { var t = t2m(time), k = 0; SL.forEach(function (s, i) { if (t >= t2m(s.split('-')[0])) k = i; }); return SL[k]; }
 
   /* ---- แปลงข้อมูลสองโมดูลให้อยู่ในรูปเดียวกัน ---- */
-  function nDocs(r) { return { src: 'docs', id: r.no, title: r.title, sub: r.project, st: r.status, done: DC.BUSY.indexOf(r.status) < 0, a: String(r.start).slice(0, 10), b: String(r.end).slice(0, 10), slot: r.slot, who: r.requester }; }
+  function nDocs(r) { return { src: 'docs', id: r.no, title: r.title, sub: r.project, st: r.status, done: DC.BUSY.indexOf(r.status) < 0, a: String(r.start).slice(0, 10), b: String(r.end).slice(0, 10), slot: r.slot, who: r.requester, hot: DC.BUSY.indexOf(r.status) >= 0 && r.urgency && r.urgency !== DC.URGENCY[0] }; }
   function carSt(x) { return x.status === 'แล้วเสร็จ' ? 'ส่งสำเร็จ' : (x.operator || x.queue) ? 'จัดรถแล้ว' : x.check ? 'รับเรื่องแล้ว' : 'รอรับเรื่อง'; }
   function nCar(x) { var d = String(x.date).slice(0, 10); return { src: 'car', id: x.requestId, title: x.dest, sub: [x.type, x.qty ? x.qty + ' ' + (x.unit || '') : ''].filter(Boolean).join(' · '), st: carSt(x), done: x.status === 'แล้วเสร็จ', a: d, b: d, slot: slotOf(x.time), who: x.booker }; }
   var on = function (src, day) { return S[src].filter(function (j) { return j.a <= day && day <= j.b; }); };
@@ -35,7 +35,7 @@ window.HubOverview = (function () {
   }
 
   /* ---- ส่วนแสดงผล ---- */
-  function job(j) { return '<a class="jb ' + j.src + '" href="#/' + (j.src === 'docs' ? 'docs' : 'car-admin') + '"><div class="jt"><b>' + esc(j.id) + '</b><span class="st' + (j.done ? ' dn' : '') + '">' + esc(j.st) + '</span></div><div class="jn">' + esc(j.title) + '</div><div class="js">' + esc([j.sub, j.who].filter(Boolean).join(' • ')) + '</div></a>'; }
+  function job(j) { return '<a class="jb ' + j.src + (j.hot ? ' hot' : '') + '" href="#/' + (j.src === 'docs' ? 'docs' : 'car-admin') + '"><div class="jt"><b>' + esc(j.id) + '</b>' + (j.hot ? '<span class="hotb">ด่วน</span>' : '') + '<span class="st' + (j.done ? ' dn' : '') + '">' + esc(j.st) + '</span></div><div class="jn">' + esc(j.title) + '</div><div class="js">' + esc([j.sub, j.who].filter(Boolean).join(' • ')) + '</div></a>'; }
   function dayPanel(src, day) {
     var js = on(src, day), all = js.filter(function (j) { return j.slot === DC.ALLDAY; });
     return (all.length ? '<div class="slot"><div class="tm">ทั้งวัน</div><div class="jl">' + all.map(job).join('') + '</div></div>' : '') + SL.map(function (s) {

@@ -795,6 +795,16 @@ html body .adm-ico .swal2-icon-content{font-size:2em}
 html.hub .hero-paw{display:none!important}
 html.hub .nav:has(#catLbl){display:none!important}
 </style>
+<script>
+/* โหมดมืดตามสวิตช์ของ Support Hub — โมดูลนี้ใช้สีตายตัวเยอะ จึงใช้การกลับสี (ประมาณ) ไม่ใช่ธีมเต็ม */
+(function () {
+  var st = document.createElement('style'); st.id = 'hubDark';
+  st.textContent = 'html[data-theme=dark]{filter:invert(.9) hue-rotate(180deg);background:#fff}html[data-theme=dark] img,html[data-theme=dark] video,html[data-theme=dark] canvas,html[data-theme=dark] .no-invert{filter:invert(1) hue-rotate(180deg)}@media print{html[data-theme=dark]{filter:none}}';
+  document.head.appendChild(st);
+  var d = document.documentElement, q = new URLSearchParams(location.search).get('theme'); if (q) d.dataset.theme = q;
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'hub-theme') d.dataset.theme = e.data.theme; });
+})();
+</script>
 </head>
 <body>
 

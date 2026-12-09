@@ -1,6 +1,6 @@
 /* ใช้เฉพาะตอนเปิดใน Support Hub (?embed=1 -> html.hub) : โทนสีทางการให้เข้ากับเว็บรวม เปิดหน้านี้ตรงๆ ยังเป็นสีเขียวเดิม */
 html.hub {
-  --primary: #3730a3; --primary-dark: #2b2582; --primary-ink: #fff;
+  --primary: #4f46e5; --primary-dark: #3730a3; --primary-ink: #fff;
   --bg: #f4f6fb; --card: #fff; --ink: #111827; --muted: #5b6475; --line: #e3e7ef;
   --r: 12px;
   font-family: "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
@@ -8,3 +8,12 @@ html.hub {
 html.hub .hero { background: var(--primary-dark); padding-left: 12px; padding-right: 12px; }
 html.hub .hero h1 { font-weight: 700; }
 @media (min-width: 900px) { html.hub .hero-in { max-width: 1120px; } }
+
+/* โหมดมืด (ตามสวิตช์ของ Support Hub) */
+html.hub[data-theme="dark"] {
+  --primary: #8b93ff; --primary-dark: #2a2f6b; --primary-ink: #0a0d18;
+  --bg: #0a0d18; --card: #121626; --ink: #e8ebf7; --muted: #97a1c0; --line: #252b46;
+  color-scheme: dark;
+}
+html.hub[data-theme="dark"] .hero { color: #fff; }
+html.hub[data-theme="dark"] .hero .btn, html.hub[data-theme="dark"] .hero .chip.on { color: #fff; }

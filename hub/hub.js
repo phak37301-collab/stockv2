@@ -6,6 +6,12 @@
   var MODS = C.modules || [], BY = {};
   MODS.forEach(function (m) { BY[m.id] = m; });
   var $ = function (id) { return document.getElementById(id); };
+  var theme = document.documentElement.dataset.theme || 'light';
+  function applyTheme(t) {
+    theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('hubTheme', t); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) { try { f.contentWindow.postMessage({ type: 'hub-theme', theme: t }, location.origin); } catch (e) {} });
+  }
+  $('themeBtn').addEventListener('click', function () { applyTheme(theme === 'dark' ? 'light' : 'dark'); });
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var PATH = {
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -16,7 +22,7 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (PATH[n] || PATH.box) + '</svg>'; };
-  var withEmbed = function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=1'; };
+  var withEmbed = function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=1&theme=' + theme; };
   var view = $('view'), current = 'overview';
 
   /* ---------- เมนูข้าง ---------- */

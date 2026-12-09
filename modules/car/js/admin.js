@@ -10,7 +10,7 @@ if (IN_HUB) {
   const lg = $('login');
   Array.from(lg.children).forEach(c => { c.style.display = 'none'; });   // ซ่อนช่องกรอก PIN เดิม (ยังอยู่ในหน้าเพื่อให้โค้ดด้านล่างทำงานได้)
   const box = document.createElement('div');
-  box.innerHTML = '<p style="margin:0 0 12px">หน้านี้สำหรับผู้จัดคิว กรุณาเข้าสู่ระบบผู้ดูแลจากปุ่มที่แถบบนสุดของเว็บ</p><button type="button" class="btn block" id="hubLoginBtn">เข้าสู่ระบบผู้ดูแล</button>';
+  box.innerHTML = '<p style="margin:0 0 12px">หน้านี้สำหรับผู้จัดคิว กรุณาเข้าสู่ระบบผู้ดูแลจากปุ่มที่เมนูด้านซ้าย</p><button type="button" class="btn block" id="hubLoginBtn">เข้าสู่ระบบผู้ดูแล</button>';
   lg.appendChild(box);
   $('hubLoginBtn').onclick = () => hubPost({ type: 'hub-login-request' });
 }

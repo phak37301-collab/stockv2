@@ -20,3 +20,14 @@ html.hub[data-theme="dark"] .hero .btn, html.hub[data-theme="dark"] .hero .chip.
 
 /* หน้าผู้จัดคิวใน Hub: ชื่อหน้าอยู่บนแถบ Hub แล้ว ไม่ต้องซ้ำ */
 html.hub body.wide main > h1 { display: none; }
+
+/* ===== จัดหน้าให้ใช้งานจริงใน Hub: แบนเนอร์เล็กลง รายการสถานที่เป็นปุ่มเรียงแถว ฟอร์มพอดีหน้าจอ ===== */
+html.hub .hero { padding: 14px 16px 44px; }
+html.hub .hero-top { min-height: 36px; }
+html.hub .hero h1 { font-size: 22px; }
+@media (min-width: 900px) { html.hub .hero { padding-bottom: 52px; } html.hub .hero h1 { font-size: 24px; } html.hub .layout { margin-top: -38px; } }
+html.hub #suggest.list { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 2px 0; }
+html.hub #suggest .item { width: auto; padding: 6px 12px 6px 6px; gap: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+html.hub #suggest .item .ic { flex: 0 0 26px; height: 26px; font-size: 13px; }
+html.hub #suggest .item small { display: none; }
+html.hub #suggest .item:hover { border-color: var(--primary); }

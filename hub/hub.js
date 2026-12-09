@@ -37,7 +37,7 @@
     if (svc.length) {
       h += '<div class="nav-h">บริการ</div>';
       svc.forEach(function (m) {
-        h += navLink(m.id, m.icon, (m.no ? '<span class="num">' + esc(m.no) + '</span> ' : '') + esc(m.title), m.status === 'soon' ? '<small>เร็วๆ นี้</small>' : '', m.status === 'soon' ? 'is-soon' : '');
+        h += navLink(m.id, m.icon, esc(m.title), m.status === 'soon' ? '<small>เร็วๆ นี้</small>' : '', m.status === 'soon' ? 'is-soon' : '');
       });
     }
     if (adm.length) {
@@ -59,7 +59,7 @@
     if (ready && m.also && BY[m.also.id]) act += '<a class="btn btn-s" href="#/' + esc(m.also.id) + '">' + esc(m.also.label) + '</a>';
     return '<article class="card"><div class="card-top"><div class="tile ' + esc(m.accent) + '">' + ic(m.icon) + '</div>' +
       '<span class="pill ' + (ready ? 'ready' : 'soon') + '">' + (ready ? 'พร้อมใช้งาน' : 'กำลังพัฒนา') + '</span></div>' +
-      '<h3>' + (m.no ? '<span class="no">' + esc(m.no) + '.</span>' : '') + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p>' +
+      '<h3>' + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p>' +
       '<div class="meta"><b>ผู้ใช้งาน:</b> ' + esc(m.audience || '-') + (m.note ? ' · ' + esc(m.note) : '') + '</div>' +
       '<div class="card-act">' + act + '</div></article>';
   }
@@ -75,7 +75,7 @@
       '<h2 class="sec-h">บริการทั้งหมด</h2><div class="cards">' + svc.map(card).join('') + '</div>' +
       '<div class="two" style="margin-top:32px">' +
       '<section class="panel"><h3>สำหรับผู้ดูแลระบบ</h3><ol class="steps">' +
-      '<li><span class="n">1</span><span><b>เข้าสู่ระบบครั้งเดียว</b> — กดปุ่ม “เข้าสู่ระบบผู้ดูแล” ที่แถบบนสุด ใช้ได้ทั้งระบบเบิกวัสดุ (อนุมัติ/รายงาน) และหน้าจัดคิวแมสเซนเจอร์</span></li>' +
+      '<li><span class="n">1</span><span><b>เข้าสู่ระบบครั้งเดียว</b> — กดปุ่ม “เข้าสู่ระบบผู้ดูแล” ที่เมนูด้านซ้ายล่าง ใช้ได้ทั้งระบบเบิกวัสดุ (อนุมัติ/รายงาน) และหน้าจัดคิวแมสเซนเจอร์</span></li>' +
       (adm.length ? '<li><span class="n">2</span><span><b>จัดคิวแมสเซนเจอร์</b> — เปิดเมนู <a href="#/' + esc(adm[0].id) + '" style="color:var(--primary);font-weight:700;text-decoration:underline">' + esc(adm[0].title) + '</a> หลังเข้าสู่ระบบผู้ดูแลแล้ว</span></li>' : '') +
       '</ol></section>' +
       '<section class="panel"><h3>แผนพัฒนา</h3><ul class="rm">' + rm + '</ul></section></div>' +
@@ -116,7 +116,7 @@
     Array.prototype.forEach.call(view.children, function (v) { v.hidden = v.dataset.id !== id; });
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) { if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('pageTitle').textContent = isOv ? 'ภาพรวมงานสนับสนุน' : m.title;
-    $('pageSub').textContent = isOv ? (C.subtitle || '') : [m.no ? 'บริการที่ ' + m.no : '', m.audience, m.note].filter(Boolean).join(' · ');
+    $('pageSub').textContent = isOv ? (C.subtitle || '') : [m.audience, m.note].filter(Boolean).join(' · ');
     var live = !isOv && m.status === 'ready' && m.url;
     $('reloadBtn').hidden = !live; $('openNew').hidden = !live;
     if (live) $('openNew').href = m.url;
@@ -161,7 +161,8 @@
     var on = authOn(), b = $('authBtn'); if (!b) return;
     b.hidden = !authMods().length;
     b.classList.toggle('on', on);
-    $('authTxt').textContent = on ? 'ผู้ดูแล · ออกจากระบบ' : 'เข้าสู่ระบบผู้ดูแล';
+    $('authTxt').textContent = on ? 'ออกจากระบบผู้ดูแล' : 'เข้าสู่ระบบผู้ดูแล';
+    $('authSub').textContent = on ? 'เข้าสู่ระบบอยู่ · ใช้ได้ทุกระบบ' : 'สำหรับอนุมัติคำขอและจัดคิว';
     b.title = on ? 'ออกจากระบบผู้ดูแลของทุกระบบ' : 'เข้าสู่ระบบผู้ดูแล (ครั้งเดียวใช้ได้ทุกระบบ)';
     b.setAttribute('aria-label', b.title);
     $('authIc').innerHTML = on ? '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>' : '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';

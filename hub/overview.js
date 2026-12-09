@@ -61,7 +61,7 @@ window.HubOverview = (function () {
     var busyD = S.docs.filter(function (j) { return !j.done; }).length, busyC = S.car.filter(function (j) { return !j.done; }).length;
     var carNote = S.pin ? 'ส่งสำเร็จแล้ว ' + S.car.filter(function (j) { return j.done; }).length + ' คิว' : '<button class="lnk" data-act="pin">ใส่ PIN ผู้จัดคิวเพื่อโหลดข้อมูล</button>' + (S.carMsg ? ' <em>' + esc(S.carMsg) + '</em>' : '');
     var h = '<div class="db"><div class="stats">' +
-      '<div class="sc"><div class="sh">คำขอเบิกอุปกรณ์รออนุมัติ <span class="nb amber">—</span></div><b>ดูในโมดูล</b><p>เข้าสู่ระบบผู้ดูแลที่แถบบนสุดเพื่อดูคำขอและรายงาน</p></div>' +
+      '<div class="sc"><div class="sh">คำขอเบิกอุปกรณ์รออนุมัติ <span class="nb amber">—</span></div><b>ดูในโมดูล</b><p>เข้าสู่ระบบผู้ดูแลที่เมนูด้านซ้ายเพื่อดูคำขอและรายงาน</p></div>' +
       '<div class="sc"><div class="sh">คิวผลิตเอกสาร &amp; เข้าเล่ม <span class="nb indigo">' + busyD + '</span></div><b>' + busyD + ' คิวกำลังทำ</b><p>ทั้งหมดในระบบ ' + S.docs.length + ' งาน</p></div>' +
       '<div class="sc"><div class="sh">คิวแมสเซนเจอร์ <span class="nb green">' + (S.pin ? busyC : '—') + '</span></div><b>' + (S.pin ? busyC + ' คิวที่ดำเนินการ' : 'ต้องใช้ PIN') + '</b><p>' + carNote + '</p></div>' +
       '<div class="sc q"><div class="sh">ทางลัดสร้างคำขอบริการ</div><b>เลือกโมดูลที่ต้องการใช้งาน</b><div>' + sv.map(function (m) { return '<a href="#/' + esc(m.id) + '">+ ' + esc(m.quick) + '</a>'; }).join('') + '</div></div></div>';

@@ -66,7 +66,7 @@ input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-ra
  <section class="card list"><div class="lh"><h2>คิวผลิตเอกสาร & เข้าเล่ม</h2><p id="sub">เรียงตามวันที่ใกล้ถึงก่อน</p></div>
   <div class="flt" id="flt"></div><div id="list"></div></section>
 </div>
-<script src="config.js"></script><script src="api.js"></script>
+<script>(function(){var v=new URLSearchParams(location.search).get("v"),q=v?"?v="+encodeURIComponent(v):"";["config.js","api.js"].forEach(function(s){document.write("<script src=\""+s+q+"\"><\/script>")})})();</script>
 <script>
 (function () {
   var C = window.DOCS_CONFIG, A = window.DocsApi, $ = function (i) { return document.getElementById(i); }, f = $('f'), rows = [], filter = 'todo', onlyMine = false, slot = C.SLOTS[0], urg = C.URGENCY[0];

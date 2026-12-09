@@ -22,7 +22,7 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (PATH[n] || PATH.box) + '</svg>'; };
-  var withEmbed = function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=1&theme=' + theme; };
+  var withEmbed = function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=1&theme=' + theme + (window.HUB_VERSION ? '&v=' + window.HUB_VERSION.version : ''); };
   var view = $('view'), current = 'overview';
 
   /* ---------- เมนูข้าง ---------- */

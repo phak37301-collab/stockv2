@@ -6,7 +6,12 @@
   var MODS = C.modules || [], BY = {};
   MODS.forEach(function (m) { BY[m.id] = m; });
   var $ = function (id) { return document.getElementById(id); };
-  var AUTH = { state: {}, ready: {}, pending: {}, seq: 0 };
+  var AUTH = { state: {}, ready: {}, pending: {}, seq: 0 }, booted = false, current = 'overview';
+  var authMods = function () { return MODS.filter(function (m) { return m.auth && m.status === 'ready' && m.url; }); };
+  var authOn = function () { return authMods().some(function (m) { return AUTH.state[m.id]; }); };
+  authMods().forEach(function (m) { try { AUTH.state[m.id] = !!sessionStorage.getItem(m.auth.store); } catch (e) {} });
+  /* ให้ overview.js ถามได้ว่าตอนนี้เป็นมุมมองผู้ดูแลหรือไม่ */
+  window.HubRole = { admin: function () { return authOn(); }, login: function () { openAuth(); } };
   var theme = document.documentElement.dataset.theme || 'light';
   function applyTheme(t) {
     theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('hubTheme', t); } catch (e) {}
@@ -20,18 +25,19 @@
     printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
     truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (PATH[n] || PATH.box) + '</svg>'; };
   var withEmbed = function (u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=1&theme=' + theme + (window.HUB_VERSION ? '&v=' + window.HUB_VERSION.version : ''); };
-  var view = $('view'), current = 'overview';
+  var view = $('view');
 
   /* ---------- เมนูข้าง ---------- */
   function navLink(id, icon, label, extra, cls) {
     return '<a href="#/' + esc(id) + '" data-id="' + esc(id) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + ic(icon) + '<span class="lbl">' + label + '</span>' + (extra || '') + '</a>';
   }
   function buildNav() {
-    var h = '<div class="nav-h">เมนูหลัก</div>' + navLink('overview', 'grid', 'ภาพรวมงานสนับสนุน');
+    var h = '<div class="nav-h">เมนูหลัก</div>' + navLink('overview', 'grid', 'ภาพรวมงานสนับสนุน') + navLink('roles', 'users', 'สิทธิ์การใช้งาน');
     var svc = MODS.filter(function (m) { return m.group === 'service'; });
     var adm = MODS.filter(function (m) { return m.group === 'admin'; });
     if (svc.length) {
@@ -40,7 +46,7 @@
         h += navLink(m.id, m.icon, esc(m.title), m.status === 'soon' ? '<small>เร็วๆ นี้</small>' : '', m.status === 'soon' ? 'is-soon' : '');
       });
     }
-    if (adm.length) {
+    if (adm.length && authOn()) {
       h += '<div class="nav-h">สำหรับผู้ดูแล</div>';
       adm.forEach(function (m) { h += navLink(m.id, m.icon, esc(m.title)); });
     }
@@ -105,22 +111,60 @@
     return el;
   }
 
+  /* ---------- หน้ากั้น (เฉพาะผู้ดูแล) และหน้าตารางสิทธิ์ ---------- */
+  function lockPanel(m) {
+    var el = $('v-lock-' + m.id);
+    if (!el) { el = document.createElement('section'); el.id = 'v-lock-' + m.id; el.dataset.id = m.id + ':lock'; view.appendChild(el); }
+    el.innerHTML = '<div class="soon-box"><div class="tile ' + esc(m.accent) + '">' + ic(m.icon) + '</div><h2>' + esc(m.title) + '</h2>' +
+      '<p>หน้านี้สำหรับผู้ดูแลเท่านั้น คุณกำลังอยู่ในมุมมองพนักงาน<br>เข้าสู่ระบบผู้ดูแลเพื่อเปิดหน้านี้</p>' +
+      '<div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn btn-p" data-login>เข้าสู่ระบบผู้ดูแล</button><a class="btn btn-s" href="#/overview">กลับไปหน้าภาพรวม</a></div></div>';
+    el.querySelector('[data-login]').onclick = function () { openAuth(); };
+  }
+  function list(a, cls) { return '<ul class="pl ' + (cls || '') + '">' + (a || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+  function permCol(role, p) {
+    var d = p[role.id] || {}, h = '';
+    if ((d.see || []).length) h += '<h5>เห็นอะไร</h5>' + list(d.see);
+    if ((d.can || []).length) h += '<h5>ทำอะไรได้</h5>' + list(d.can, 'yes');
+    if ((d.cannot || []).length) h += '<h5>ทำไม่ได้</h5>' + list(d.cannot, 'no');
+    if ((d.soon || []).length) h += '<h5>ยังไม่ทำ <span class="pill soon">รอระบบบัญชีรายคน</span></h5>' + list(d.soon, 'soon');
+    return '<div class="pc' + (role.id === 'admin' ? ' adm' : '') + '"><div class="pc-h">' + esc(role.label) + '</div>' + (h || '<p class="mut">—</p>') + '</div>';
+  }
+  function rolesPage() {
+    var el = $('v-roles');
+    if (!el) { el = document.createElement('section'); el.id = 'v-roles'; el.dataset.id = 'roles'; view.appendChild(el); }
+    var R = C.roles || [], P = C.permissions || [], me = authOn() ? 'admin' : 'employee';
+    var cards = R.map(function (r) {
+      return '<article class="card rc' + (r.id === me ? ' me' : '') + '"><div class="card-top"><h3>' + esc(r.label) + '</h3>' + (r.id === me ? '<span class="pill ready">คุณอยู่ในมุมมองนี้</span>' : '') + '</div>' +
+        '<p>' + esc(r.how) + '</p><h5>เมนูที่เห็น</h5>' + list(r.menus) + '</article>';
+    }).join('');
+    var rows = P.map(function (p) {
+      return '<section class="panel pm"><h3>' + esc(p.title) + '</h3><div class="pcs">' + R.map(function (r) { return permCol(r, p); }).join('') + '</div></section>';
+    }).join('');
+    el.className = 'ov';
+    el.innerHTML = '<section class="band"><div><h2>สิทธิ์การใช้งาน</h2><p>แยกชัดเจนว่าพนักงานและผู้ดูแลเห็นอะไร ทำอะไรได้บ้างในแต่ละระบบ ตอนนี้ยังไม่มีบัญชีรายคน: เปิดเว็บเฉยๆ คือมุมมองพนักงาน, เข้าสู่ระบบผู้ดูแลคือมุมมองผู้ดูแล</p></div>' +
+      '<div class="band-act"><button type="button" class="btn btn-w" id="rolesSw">' + (me === 'admin' ? 'ออกจากระบบผู้ดูแล (กลับเป็นพนักงาน)' : 'ลองมุมมองผู้ดูแล') + '</button></div></section>' +
+      '<h2 class="sec-h">สองบทบาท</h2><div class="cards two-c">' + cards + '</div><h2 class="sec-h" style="margin-top:32px">แยกตามระบบ</h2>' + rows;
+    $('rolesSw').onclick = function () { if (authOn()) logoutAll(); else openAuth(); };
+  }
+
   /* ---------- เปลี่ยนหน้า ---------- */
-  function parse() { var id = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')); return id && (id === 'overview' || BY[id]) ? id : 'overview'; }
+  function parse() { var id = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')); return id && (id === 'overview' || id === 'roles' || BY[id]) ? id : 'overview'; }
   function go(id) {
     current = id;
-    var m = BY[id], isOv = id === 'overview';
+    var m = BY[id], isOv = id === 'overview', isRoles = id === 'roles';
+    var locked = !isOv && !isRoles && m.group === 'admin' && !authOn();   // หน้าเฉพาะผู้ดูแล: ยังไม่ล็อกอินให้ขึ้นหน้ากั้นแทน
     document.body.classList.remove('drawer'); $('menuBtn').setAttribute('aria-expanded', 'false');
     if (isOv && !$('v-overview')) { var o = document.createElement('section'); o.id = 'v-overview'; o.dataset.id = 'overview'; if (window.HubOverview) { view.appendChild(o); HubOverview.mount(o); } else { o.innerHTML = overview(); view.appendChild(o); } }
-    if (!isOv) ensure(m);
-    Array.prototype.forEach.call(view.children, function (v) { v.hidden = v.dataset.id !== id; });
+    if (isRoles) rolesPage(); else if (locked) lockPanel(m); else if (!isOv) ensure(m);
+    var want = locked ? id + ':lock' : id;
+    Array.prototype.forEach.call(view.children, function (v) { v.hidden = v.dataset.id !== want; });
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) { if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    $('pageTitle').textContent = isOv ? 'ภาพรวมงานสนับสนุน' : m.title;
-    $('pageSub').textContent = isOv ? (C.subtitle || '') : [m.audience, m.note].filter(Boolean).join(' · ');
-    var live = !isOv && m.status === 'ready' && m.url;
+    $('pageTitle').textContent = isOv ? 'ภาพรวมงานสนับสนุน' : isRoles ? 'สิทธิ์การใช้งาน' : m.title;
+    $('pageSub').textContent = isOv ? (C.subtitle || '') : isRoles ? 'ใครเห็นอะไร ทำอะไรได้บ้าง' : [m.audience, m.note].filter(Boolean).join(' · ');
+    var live = !isOv && !isRoles && !locked && m.status === 'ready' && m.url;
     $('reloadBtn').hidden = !live; $('openNew').hidden = !live;
     if (live) $('openNew').href = m.url;
-    document.title = (isOv ? 'ภาพรวม' : m.title) + ' · ' + (C.name || 'Support Hub');
+    document.title = (isOv ? 'ภาพรวม' : isRoles ? 'สิทธิ์การใช้งาน' : m.title) + ' · ' + (C.name || 'Support Hub');
     window.scrollTo(0, 0);
   }
   $('reloadBtn').addEventListener('click', function () {
@@ -133,7 +177,7 @@
   $('scrim').addEventListener('click', function () { drawer(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer(false); });
   window.addEventListener('hashchange', function () { go(parse()); });
-  buildNav(); go(parse());
+  buildNav(); go(parse()); booted = true;
   /* ---------- ค้นหารวม ---------- */
   var gs = $('gSearch'), gr = $('gRes');
   if (gs && window.HubOverview) {
@@ -149,10 +193,7 @@
    * โมดูลที่มี auth ใน hub.config.js จะรับข้อความ hub-auth {secret, reqId} แล้วตอบ hub-auth-result {ok, locked, err}
    * รายงานสถานะด้วย hub-auth-state {admin} ขอให้ Hub เปิดกล่องล็อกอินด้วย hub-login-request
    * hub ไม่เก็บรหัสเอง: โมดูลเก็บใน sessionStorage ของมันตามเดิม (Hub อ่านคีย์ไว้ดูว่าเข้าสู่ระบบอยู่หรือไม่) */
-  var authMods = function () { return MODS.filter(function (m) { return m.auth && m.status === 'ready' && m.url; }); };
   var frameOf = function (id) { var el = $('v-' + id); return el && el.querySelector('iframe'); };
-  var authOn = function () { return authMods().some(function (m) { return AUTH.state[m.id]; }); };
-  authMods().forEach(function (m) { try { AUTH.state[m.id] = !!sessionStorage.getItem(m.auth.store); } catch (e) {} });
   function toast(msg) {
     var t = document.createElement('div'); t.className = 'upd-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<span>' + esc(msg) + '</span>';
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200);
@@ -162,7 +203,9 @@
     b.hidden = !authMods().length;
     b.classList.toggle('on', on);
     $('authTxt').textContent = on ? 'ออกจากระบบผู้ดูแล' : 'เข้าสู่ระบบผู้ดูแล';
-    $('authSub').textContent = on ? 'เข้าสู่ระบบอยู่ · ใช้ได้ทุกระบบ' : 'สำหรับอนุมัติคำขอและจัดคิว';
+    $('authSub').textContent = on ? 'ตอนนี้: มุมมองผู้ดูแล' : 'ตอนนี้: มุมมองพนักงาน';
+    var rp = $('rolePill'); rp.textContent = on ? 'มุมมองผู้ดูแล' : 'มุมมองพนักงาน'; rp.classList.toggle('adm', on);
+    if (booted) { buildNav(); go(current); if (window.HubOverview) HubOverview.refresh(); }   // สิทธิ์เปลี่ยน: เมนูและหน้าที่เปิดอยู่ต้องเปลี่ยนตาม
     b.title = on ? 'ออกจากระบบผู้ดูแลของทุกระบบ' : 'เข้าสู่ระบบผู้ดูแล (ครั้งเดียวใช้ได้ทุกระบบ)';
     b.setAttribute('aria-label', b.title);
     $('authIc').innerHTML = on ? '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>' : '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
@@ -233,7 +276,7 @@
       else { $('authOv').hidden = false; $('authMore').setAttribute('aria-expanded', 'true'); $('authPw').select(); }   // บางระบบรหัสไม่ตรง: เปิดช่องรหัสแยกให้กรอก
     });
   });
-  paintAuth();
+  booted = false; paintAuth(); booted = true;   // ครั้งแรก: แค่ตั้งค่าปุ่ม/ป้าย (เมนูและหน้าถูกสร้างไปแล้ว)
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.origin !== location.origin || !d || !d.id || !BY[d.id] || !BY[d.id].auth) return;
     var f = frameOf(d.id); if (!f || e.source !== f.contentWindow) return;

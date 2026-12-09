@@ -167,3 +167,26 @@ a { color: inherit; text-decoration: none; } button { font: inherit; color: inhe
 .auth-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent); }
 .auth-t { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; } .auth-t b { font-size: 14.5px; } .auth-t small { font-size: 12px; color: var(--muted); }
 .auth-btn.on { background: var(--green-bg); border-color: transparent; } .auth-btn.on .auth-ic { background: transparent; color: var(--green-ink); } .auth-btn.on .auth-t b { color: var(--green-ink); } .auth-btn.on small { color: var(--green-ink); opacity: .85; }
+
+/* ===== ป้ายบทบาท + หน้าตารางสิทธิ์ ===== */
+.role-pill { flex: none; font-size: 12.5px; font-weight: 700; padding: 3px 11px; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.role-pill.adm { background: var(--green-bg); color: var(--green-ink); border-color: transparent; }
+@media (max-width: 640px) { .role-pill { display: none; } }
+.db .stats.s3 { grid-template-columns: repeat(3, 1fr); } .one2 { display: block; }
+@media (max-width: 1100px) { .db .stats.s3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .db .stats.s3 { grid-template-columns: 1fr; } }
+.two-c { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 760px) { .two-c { grid-template-columns: 1fr; } }
+.rc.me { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.rc h3, .pm h3 { margin: 0; } .rc p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+h5 { margin: 14px 0 4px; font-size: 12.5px; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+.pl { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14.5px; }
+.pl li { position: relative; padding-left: 20px; } .pl li:before { content: "•"; position: absolute; left: 6px; color: var(--muted); }
+.pl.yes li:before { content: "✓"; left: 3px; color: var(--green-ink); font-weight: 700; } .pl.no li:before { content: "✕"; left: 3px; color: var(--red-ink); font-weight: 700; } .pl.soon li { color: var(--muted); }
+.pm { margin-top: 14px; } .pcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; } @media (max-width: 760px) { .pcs { grid-template-columns: 1fr; } }
+.pc { background: var(--surface-2); border-radius: 12px; padding: 4px 16px 14px; } .pc.adm { background: color-mix(in srgb, var(--green-bg) 60%, var(--surface)); }
+.pc-h { margin: 12px 0 0; font-weight: 700; font-size: 15px; } .mut { color: var(--muted); margin: 6px 0 0; }
+.band { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 22px 26px; border-radius: var(--r); background: linear-gradient(120deg, var(--accent-dark), var(--accent)); color: #fff; margin-bottom: 22px; }
+.band h2 { margin: 0 0 4px; font-size: 22px; } .band p { margin: 0; max-width: 640px; opacity: .92; font-size: 14.5px; line-height: 1.55; }
+.btn-w { background: #fff; color: var(--accent-dark); border: 0; font-weight: 700; padding: 10px 18px; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 700; }
+.sec-h { margin: 0 0 12px; font-size: 18px; }
+.cards { display: grid; gap: 16px; } .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

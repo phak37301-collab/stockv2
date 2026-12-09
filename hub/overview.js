@@ -2,8 +2,9 @@
 window.HubOverview = (function () {
   'use strict';
   var DC = window.DOCS_CONFIG, DA = window.DocsApi, HC = window.HUB_CONFIG || { modules: [] };
-  var S = { docs: [], car: [], mode: 'day', sel: DA.iso(new Date()), pin: sessionStorage.getItem('carPin') || '', carMsg: '', root: null };
+  var S = { docs: [], car: [], mode: 'day', sel: DA.iso(new Date()), pin: '', carMsg: '', root: null };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var isAdm = function () { return !!(window.HubRole && window.HubRole.admin()); };
   var D = function (iso) { return new Date(iso + 'T00:00:00'); };
   var add = function (iso, n) { var d = D(iso); d.setDate(d.getDate() + n); return DA.iso(d); };
   var fmt = function (iso, o) { return D(iso).toLocaleDateString('th-TH', o); };
@@ -21,9 +22,10 @@ window.HubOverview = (function () {
   function load() {
     var p = [DA.list().then(function (r) { S.docs = r.map(nDocs); }).catch(function () {})];
     var CF = typeof CONFIG !== 'undefined' ? CONFIG : null;
+    S.pin = isAdm() ? (sessionStorage.getItem('vb_pin') || '') : ''; if (!S.pin) { S.car = []; S.carMsg = ''; }   // พนักงานไม่โหลดคิวแมสเซนเจอร์
     if (CF && CF.API_URL && S.pin) p.push(fetch(CF.API_URL + '?action=queue&includeOld=1&pin=' + encodeURIComponent(S.pin)).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'PIN ไม่ถูกต้อง'); S.car = (j.data || []).map(nCar); S.carMsg = '';
-    }).catch(function (e) { S.pin = ''; sessionStorage.removeItem('carPin'); S.car = []; S.carMsg = e.message; }));
+    }).catch(function (e) { S.pin = ''; S.car = []; S.carMsg = e.message; }));
     return Promise.all(p).then(function () { badges(); if (S.root) { S.root.innerHTML = html(); } });
   }
   function badges() {
@@ -57,28 +59,38 @@ window.HubOverview = (function () {
     return h + '</div>';
   }
   function html() {
+    var adm = isAdm();
     var sv = HC.modules.filter(function (m) { return m.group === 'service' && m.status === 'ready' && m.quick; });
     var busyD = S.docs.filter(function (j) { return !j.done; }).length, busyC = S.car.filter(function (j) { return !j.done; }).length;
-    var carNote = S.pin ? 'ส่งสำเร็จแล้ว ' + S.car.filter(function (j) { return j.done; }).length + ' คิว' : '<button class="lnk" data-act="pin">ใส่ PIN ผู้จัดคิวเพื่อโหลดข้อมูล</button>' + (S.carMsg ? ' <em>' + esc(S.carMsg) + '</em>' : '');
-    var h = '<div class="db"><div class="stats">' +
-      '<div class="sc"><div class="sh">คำขอเบิกอุปกรณ์รออนุมัติ <span class="nb amber">—</span></div><b>ดูในโมดูล</b><p>เข้าสู่ระบบผู้ดูแลที่เมนูด้านซ้ายเพื่อดูคำขอและรายงาน</p></div>' +
-      '<div class="sc"><div class="sh">คิวผลิตเอกสาร &amp; เข้าเล่ม <span class="nb indigo">' + busyD + '</span></div><b>' + busyD + ' คิวกำลังทำ</b><p>ทั้งหมดในระบบ ' + S.docs.length + ' งาน</p></div>' +
-      '<div class="sc"><div class="sh">คิวแมสเซนเจอร์ <span class="nb green">' + (S.pin ? busyC : '—') + '</span></div><b>' + (S.pin ? busyC + ' คิวที่ดำเนินการ' : 'ต้องใช้ PIN') + '</b><p>' + carNote + '</p></div>' +
-      '<div class="sc q"><div class="sh">ทางลัดสร้างคำขอบริการ</div><b>เลือกโมดูลที่ต้องการใช้งาน</b><div>' + sv.map(function (m) { return '<a href="#/' + esc(m.id) + '">+ ' + esc(m.quick) + '</a>'; }).join('') + '</div></div></div>';
+    var quick = '<div class="sc q"><div class="sh">ทางลัดสร้างคำขอบริการ</div><b>เลือกบริการที่ต้องการใช้งาน</b><div>' + sv.map(function (m) { return '<a href="#/' + esc(m.id) + '">+ ' + esc(m.quick) + '</a>'; }).join('') + '</div></div>';
+    var docsCard = '<div class="sc"><div class="sh">คิวผลิตเอกสาร &amp; เข้าเล่ม <span class="nb indigo">' + busyD + '</span></div><b>' + busyD + ' คิวกำลังทำ</b><p>ทั้งหมดในระบบ ' + S.docs.length + ' งาน</p></div>';
+    var h;
+    if (adm) {
+      var carNote = S.pin ? 'ส่งสำเร็จแล้ว ' + S.car.filter(function (j) { return j.done; }).length + ' คิว' : 'ยังโหลดคิวไม่ได้ — ' + (S.carMsg ? esc(S.carMsg) : 'ใส่ PIN ผู้จัดคิวผ่านปุ่มเข้าสู่ระบบผู้ดูแล') + ' <button class="lnk" data-act="login">เข้าสู่ระบบอีกครั้ง</button>';
+      h = '<div class="db"><div class="stats">' +
+        '<div class="sc"><div class="sh">คำขอเบิกอุปกรณ์รออนุมัติ <span class="nb amber">—</span></div><b>อนุมัติในระบบเบิกวัสดุ</b><p><a class="lnk" href="#/stock">เปิดหน้าอนุมัติคำขอ</a></p></div>' +
+        docsCard +
+        '<div class="sc"><div class="sh">คิวแมสเซนเจอร์ <span class="nb green">' + (S.pin ? busyC : '—') + '</span></div><b>' + (S.pin ? busyC + ' คิวที่ดำเนินการ' : 'ยังไม่มีข้อมูล') + '</b><p>' + carNote + '</p></div>' + quick + '</div>';
+    } else {
+      h = '<div class="db"><div class="stats s3">' + quick + docsCard +
+        '<div class="sc"><div class="sh">ติดตามงานของคุณ</div><b>ดูสถานะในหน้าบริการ</b><p>งานเบิกวัสดุและงานจองรถของคุณดูได้ที่หน้าของแต่ละบริการ</p></div></div>';
+    }
     var tab = function (k, t) { return '<button data-mode="' + k + '"' + (S.mode === k ? ' class="on"' : '') + '>' + t + '</button>'; };
-    h += '<section class="cal"><div class="ch"><div><h2>ปฏิทินแยกคิวผลิตเอกสาร &amp; คิวแมสเซนเจอร์</h2><p>แยกตารางของคิวผลิตเอกสารและคิวแมสเซนเจอร์ออกจากกัน • รูปแบบปัจจุบัน: <b>' + { day: 'รายวัน', week: 'รายสัปดาห์', month: 'รายเดือน' }[S.mode] + ' (' + fmt(S.sel, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ')</b></p></div><div class="seg">' + tab('day', 'รายวัน') + tab('week', 'รายอาทิตย์') + tab('month', 'รายเดือน') + '</div></div>';
+    var title = adm ? 'ปฏิทินคิวผลิตเอกสาร &amp; คิวแมสเซนเจอร์' : 'ปฏิทินคิวผลิตเอกสาร &amp; เข้าเล่ม';
+    h += '<section class="cal"><div class="ch"><div><h2>' + title + '</h2><p>รูปแบบปัจจุบัน: <b>' + { day: 'รายวัน', week: 'รายสัปดาห์', month: 'รายเดือน' }[S.mode] + ' (' + fmt(S.sel, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ')</b></p></div><div class="seg">' + tab('day', 'รายวัน') + tab('week', 'รายอาทิตย์') + tab('month', 'รายเดือน') + '</div></div>';
     if (S.mode === 'day') {
       h += '<div class="strip">' + [-1, 0, 1, 2].map(function (o) {
         var day = add(DA.iso(new Date()), o), a = on('docs', day).length, b = on('car', day).length;
-        return '<button data-day="' + day + '"' + (day === S.sel ? ' class="on"' : '') + '><b>' + fmt(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</b><span class="n">' + (a + b) + ' คิว</span><small>คิวผลิต ' + a + ' • คิวแมสเซนเจอร์ ' + b + '</small></button>';
+        return '<button data-day="' + day + '"' + (day === S.sel ? ' class="on"' : '') + '><b>' + fmt(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</b><span class="n">' + (adm ? a + b : a) + ' คิว</span><small>คิวผลิต ' + a + (adm ? ' • คิวแมสเซนเจอร์ ' + b : '') + '</small></button>';
       }).join('') + '</div>';
     }
     if (S.mode === 'month') h += '<div class="mon">' + month() + '</div>';
     else {
       var lbl = S.mode === 'day' ? ' (' + fmt(S.sel, { weekday: 'short', day: 'numeric', month: 'short' }) + ')' : ' (รายอาทิตย์)';
       var body = function (src) { return S.mode === 'day' ? dayPanel(src, S.sel) : weekPanel(src); };
-      h += '<div class="two2"><section class="pn"><div class="ph"><h3>1. ปฏิทินคิวผลิตเอกสาร &amp; เข้าเล่ม' + lbl + '</h3><span class="nb indigo">' + (S.mode === 'day' ? on('docs', S.sel).length : S.docs.length) + ' คิว</span></div>' + body('docs') + '</section>' +
-        '<section class="pn"><div class="ph"><h3>2. ปฏิทินคิวแมสเซนเจอร์' + lbl + '</h3><span class="nb green">' + (S.mode === 'day' ? on('car', S.sel).length : S.car.length) + ' คิว</span></div>' + (S.pin ? body('car') : '<p class="free pad">ใส่ PIN ผู้จัดคิวเพื่อแสดงคิวแมสเซนเจอร์ (กดที่การ์ดสรุปด้านบน)</p>') + '</section></div>';
+      var pDocs = '<section class="pn"><div class="ph"><h3>ปฏิทินคิวผลิตเอกสาร &amp; เข้าเล่ม' + lbl + '</h3><span class="nb indigo">' + (S.mode === 'day' ? on('docs', S.sel).length : S.docs.length) + ' คิว</span></div>' + body('docs') + '</section>';
+      var pCar = '<section class="pn"><div class="ph"><h3>ปฏิทินคิวแมสเซนเจอร์' + lbl + '</h3><span class="nb green">' + (S.mode === 'day' ? on('car', S.sel).length : S.car.length) + ' คิว</span></div>' + (S.pin ? body('car') : '<p class="free pad">ยังไม่มีข้อมูลคิวแมสเซนเจอร์ (ต้องเข้าสู่ระบบผู้ดูแลด้วย PIN ผู้จัดคิว)</p>') + '</section>';
+      h += adm ? '<div class="two2">' + pDocs + pCar + '</div>' : '<div class="one2">' + pDocs + '</div>';
     }
     return h + '</section>' + (DA.isDemo ? '<p class="demo">โหมดเดโม: คิวผลิตเอกสารใช้ข้อมูลตัวอย่างที่เก็บในเบราว์เซอร์นี้</p>' : '') + '</div>';
   }
@@ -88,7 +100,7 @@ window.HubOverview = (function () {
       var t = e.target.closest('[data-mode],[data-day],[data-act]'); if (!t) return;
       if (t.dataset.mode) S.mode = t.dataset.mode;
       if (t.dataset.day) { S.sel = t.dataset.day; if (S.mode === 'month') S.mode = 'day'; }
-      if (t.dataset.act === 'pin') { var p = prompt('PIN ผู้จัดคิวแมสเซนเจอร์'); if (!p) return; S.pin = p; sessionStorage.setItem('carPin', p); return load(); }
+      if (t.dataset.act === 'login') { if (window.HubRole) window.HubRole.login(); return; }
       el.innerHTML = html();
     });
   }
@@ -96,6 +108,7 @@ window.HubOverview = (function () {
     q = String(q || '').trim().toLowerCase(); if (!q) return [];
     return S.docs.concat(S.car).filter(function (j) { return [j.id, j.title, j.sub, j.who, j.st].join(' ').toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
   }
+  function refresh() { load(); if (S.root) S.root.innerHTML = html(); }
   function start() { load(); setInterval(function () { if (!document.hidden) load(); }, 60000); window.addEventListener('focus', load); }
-  return { html: html, mount: mount, search: search, start: start };
+  return { html: html, mount: mount, search: search, start: start, refresh: refresh };
 })();
